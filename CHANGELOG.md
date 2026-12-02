@@ -6,9 +6,10 @@ dates. SurfaceRelay remains experimental and unofficial.
 
 ## Unreleased
 
-Documentation, acceptance-tooling and test-portability work. No runtime,
-schema, fixture or release bytes change; registry packages remain
-`0.1.0-alpha.3`. Entries reference the merge PRs.
+Documentation, acceptance-tooling and test-harness work, plus one opt-in
+browser-adapter behavior change (T-931). No schema, fixture or release
+bytes change; registry packages remain `0.1.0-alpha.3`. Entries reference
+the merge PRs.
 
 ### Added
 
@@ -40,6 +41,12 @@ schema, fixture or release bytes change; registry packages remain
 - PHPStan static analysis for `packages/laravel` (`phpstan.neon`, level 5
   with a committed 23-entry baseline of deliberate fail-closed runtime
   guards); a new CI job fails on any finding outside the baseline. T-924.
+- Opt-in Chrome 160 tool-readiness hint: `WebMcpRegistrationLifecycle`
+  calls `document.modelContext.waitForToolsUntil()` when the browser
+  exposes it, so agents do not observe a partially registered tool
+  snapshot. Browsers without the method, or that reject the hint, keep
+  the prior registration behavior. Adapter-only; the core action contract
+  is unchanged (ADR-0005). T-931, PR #85.
 
 ### Fixed
 
@@ -77,6 +84,19 @@ schema, fixture or release bytes change; registry packages remain
   (dev-dependencies; typecheck and test suites proven on each bump and on
   the combined tree), pip floors raised (jsonschema ≥4.26.0,
   ruff ≥0.17.5). T-930.
+- Testbench harness now registers Livewire and Filament providers
+  explicitly in the 14 panel-backed test classes, restoring the
+  `filament` container binding under fresh Filament 5.12.4 resolutions
+  (51 errors per CI matrix job). Test-only; no runtime change. T-932,
+  PR #88.
+- Refreshed the t907 acceptance fixture lock to patched dependencies
+  (Livewire 4.4.10, Laravel 13.45, Symfony 8.2.0, Filament 5.12.4),
+  closing 7 Dependabot alerts; the acceptance suite passes 23/23 locally
+  and in CI. Fixture-only. T-933, PR #92.
+- Second Dependabot wave merged after row-by-row verification: example
+  composer lock refreshes, PyYAML 6.0.4 / ruff 0.17.6 floors, vitest
+  5.1.2 in both packages, and a fast-uri 3.1.9 lock bump. PRs #79–#82,
+  #89.
 
 ## 0.1.0-alpha.3 — 2026-10-08
 

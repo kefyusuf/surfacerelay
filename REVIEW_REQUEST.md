@@ -1,7 +1,8 @@
 # Review handoff
 
 No open branch. `main` is current after the outreach send, the December
-momentum check, T-931/T-932 and the second Dependabot wave (2026-12-02):
+momentum check, T-931/T-932/T-933 and Dependabot waves 2–3 (2026-12-02);
+no open dependency alerts:
 
 - T-923…T-926: sector-norms review record + pre-outreach hygiene
   ([PR #67](https://github.com/kefyusuf/surfacerelay/pull/67)), PHPStan
