@@ -35,9 +35,10 @@ drift fix (#88) and Dependabot wave 2 (#79–#82) are all merged.
 
 No implementation task selected; the queue is signal-gated — a reply to
 the sent outreach, consumer-feedback reports, the next monthly momentum
-entry or an owner decision. No Dependabot PR is open; #89 (fast-uri
-lock-only bump in openapi-importer) was triaged and merged. GitHub reports
-11 open dependency alerts on main (5 medium, 6 low). Of the review note's two
+entry or an owner decision. No Dependabot PR is open; #89 (fast-uri) and
+#92 (T-933 t907 fixture lock refresh) were triaged and merged. The 7
+remaining alerts were all in that acceptance fixture lock and are expected
+to auto-close on Dependabot's next scan of main. Of the review note's two
 parked decisions, the repo description/topics were applied with owner
 approval and the npm `latest` dist-tag stays at alpha.1; the review
 backlog holds further parked candidates, none selected. The
