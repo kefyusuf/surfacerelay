@@ -36,6 +36,9 @@ exists. The dominant risk remains adoption, not engineering debt.
 
 ## Norm gaps
 
+Snapshot at review time (2026-11-17). Delivered items are marked `[x]` in
+the backlog below; this table is not a live status list.
+
 | Item | Status | Weight at this stage |
 | --- | --- | --- |
 | PHP static analysis (PHPStan/Psalm) | absent (`php-lint` is syntax only) | medium-high — cheapest large win; codebase is already typed |
