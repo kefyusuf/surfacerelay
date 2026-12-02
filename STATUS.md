@@ -24,17 +24,20 @@ The owner authorized and sent the first outreach on
 2026-12-02 as @kefyusuf — [issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)
 on the renamed candidate (now `liberusoftware/project-ecommerce-laravel-filament`);
 the two-week cool-off runs until 2026-12-16. The docs were corrected for
-the rename and the Chrome-150+ flag prerequisite. The monthly momentum
-check is overdue (due 2026-12-01; the log still ends at the 2026-10-28
-baseline).
+the rename and the Chrome-150+ flag prerequisite. The December momentum
+check was completed 2026-12-02 (one day late): signal #4 (API drift) met,
+so T-931 is selected as the next task; the other five signals did not
+trigger. Outreach docs are in [PR #83](https://github.com/kefyusuf/surfacerelay/pull/83),
+not merged yet.
 
 ## Next gate
 
-The repository-side queue is empty by design — new task selection comes from
-the signal sources (the sent outreach and any reply, consumer-feedback
-reports, the overdue monthly momentum watch) or an owner decision. Four
-Dependabot PRs (#79–#82) await the same row-by-row triage as T-930. Of the
-review note's two parked decisions, the repo description/topics were applied
+T-931 is selected; beyond it the queue is signal-gated — a reply to the
+sent outreach, consumer-feedback reports, the next monthly momentum entry
+or an owner decision. Four Dependabot PRs (#79–#82) await the same
+row-by-row triage as T-930 (GitHub also reports 18 dependency alerts on
+main: 8 moderate, 10 low). Of the review note's two parked decisions,
+the repo description/topics were applied
 with owner approval and the npm `latest` dist-tag stays at alpha.1; the
 review backlog holds further parked candidates, none selected. The
 filament-live drift standing item is resolved by T-925 (pending merge); the
