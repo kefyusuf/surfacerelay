@@ -12,28 +12,33 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-No implementation task selected. `main` is current with the full norms
+No implementation task selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,
 [PRs #67](https://github.com/kefyusuf/surfacerelay/pull/67)–
 [#71](https://github.com/kefyusuf/surfacerelay/pull/71),
 [#78](https://github.com/kefyusuf/surfacerelay/pull/78) + settings) and the
 first Dependabot wave evaluated and merged (T-930: actions v7, typescript
 7.0.2 and vitest 5.1.0 in both packages, pip floors; all six PRs
-row-by-row verified). The toolchain now runs on typescript 7 / vitest 5;
-the next Dependabot wave surfaces weekly (actions, pip) or monthly
-(composer, npm). The owner has parked the first outreach send (Draft 1)
-for later; the monthly momentum check falls due 2026-12-01.
+row-by-row verified). The toolchain now runs on typescript 7 / vitest 5.
+The owner authorized and sent the first outreach on
+2026-12-02 as @kefyusuf — [issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)
+on the renamed candidate (now `liberusoftware/project-ecommerce-laravel-filament`);
+the two-week cool-off runs until 2026-12-16. The docs were corrected for
+the rename and the Chrome-150+ flag prerequisite. The monthly momentum
+check is overdue (due 2026-12-01; the log still ends at the 2026-10-28
+baseline).
 
 ## Next gate
 
 The repository-side queue is empty by design — new task selection comes from
-the signal sources (the parked outreach send, consumer-feedback reports,
-monthly momentum watch entries) or an owner decision. Of the review note's
-two parked decisions, the repo description/topics were applied with owner
-approval and the npm `latest` dist-tag stays at alpha.1; the review backlog
-holds further parked candidates, none selected. The filament-live drift
-standing item is resolved by T-925 (pending merge); the workflow now also
-surfaces dependency drift on a monthly schedule.
+the signal sources (the sent outreach and any reply, consumer-feedback
+reports, the overdue monthly momentum watch) or an owner decision. Four
+Dependabot PRs (#79–#82) await the same row-by-row triage as T-930. Of the
+review note's two parked decisions, the repo description/topics were applied
+with owner approval and the npm `latest` dist-tag stays at alpha.1; the
+review backlog holds further parked candidates, none selected. The
+filament-live drift standing item is resolved by T-925 (pending merge); the
+workflow now also surfaces dependency drift on a monthly schedule.
 
 ## Limits and cleanup
 

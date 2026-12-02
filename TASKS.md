@@ -8,9 +8,9 @@ one-line entry; full history is in
 
 No implementation task selected. The repository-side queue is intentionally
 empty — new task selections come from three signal sources only:
-1. the owner's first outreach send
-   ([DRAFTS.md](docs/consumers/outreach/DRAFTS.md), live-verified liberu
-   candidate) and any filed
+1. a reply to the first outreach send
+   ([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130))
+   and any filed
    [consumer-feedback](.github/ISSUE_TEMPLATE/consumer-feedback.yml) reports
    (intake process: [REPORT-INTAKE.md](docs/consumers/outreach/REPORT-INTAKE.md));
 2. monthly entries in the
@@ -24,6 +24,7 @@ empty — new task selections come from three signal sources only:
 
 | Milestone | Tasks |
 | --- | --- |
+| First outreach send | Owner-authorized Draft 1 sent 2026-12-02 as @kefyusuf to the renamed candidate (`liberusoftware/project-ecommerce-laravel-filament`, [issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)); stale repo name/verification stamp fixed in DRAFTS.md/TARGETS.md/CONTACT-LEDGER.md, Chrome-150+ flag note added, docs link checker PASS; cool-off until 2026-12-16; no PR (docs + external issue) |
 | Dependabot first wave | T-930 all six first PRs evaluated with row-by-row check verification and merged: actions group → v7 ([PR #75](https://github.com/kefyusuf/surfacerelay/pull/75)), pip group (jsonschema ≥4.26.0 floor, ruff ≥0.17.5 floor) ([PR #73](https://github.com/kefyusuf/surfacerelay/pull/73)), typescript 7.0.2 in both packages ([PRs #72](https://github.com/kefyusuf/surfacerelay/pull/72)/[#77](https://github.com/kefyusuf/surfacerelay/pull/77)), vitest 5.1.0 in both packages ([PRs #74](https://github.com/kefyusuf/surfacerelay/pull/74)/[#76](https://github.com/kefyusuf/surfacerelay/pull/76)); each same-package pair merged sequentially with a dependabot rebase between, so the TS7+vitest5 combination is CI-proven; main green after the wave |
 | Branch protection | T-929 `main` protected via API (2026-11-19): required checks (contract, php-lint, python-lint, browser, phpstan), force-pushes/deletions blocked; admin bypass preserved and no PR requirement — deliberate solo-workflow deviation, documented in the review note; settings-only, no PR |
 | CI hygiene | T-928 composer/pip caches, `concurrency` + cancel-in-progress on all nine workflows, `timeout-minutes` on every job, monthly `htmx-fixture` schedule (branch-push+PR double run stays — same-tree ref groups cannot dedup it); delivered via [PR #78](https://github.com/kefyusuf/surfacerelay/pull/78) with a follow-up scoping fix (`cache: pip` kept only on the 8 jobs that install `requirements-dev.txt` — the rest fail the post-cache save on cold runners) |
