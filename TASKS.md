@@ -6,13 +6,7 @@ one-line entry; full history is in
 
 ## Open
 
-### T-931 — WebMCP API drift assessment (selected 2026-12-02, momentum signal #4)
-
-- Scope: test-first assessment of the Chrome 151–160 `document.modelContext` changes and the 2026-12-01 spec draft against `packages/browser-runtime` projection and runtime types; confirm ADR-0005 keeps browser-API compatibility inside the adapter; decide whether any public contract is touched.
-- Acceptance: a failing test is written before any fix; adapter/runtime changes only where evidence requires them; a public-contract change carries schema/fixture/conformance/ADR updates in the same change; a decision is recorded in `docs/DECISION-REGISTER.md` only if a public contract is touched.
-- Verification: `npm run typecheck` and `npm test` in `packages/browser-runtime`, `python scripts/validate.py`, `python scripts/check_docs_links.py`.
-
-Beyond T-931 the repository-side queue is signal-gated — new selections come from three sources only:
+No implementation task selected. The repository-side queue is signal-gated — new selections come from three sources only:
 1. a reply to the first outreach send
    ([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130))
    and any filed
@@ -29,6 +23,7 @@ Beyond T-931 the repository-side queue is signal-gated — new selections come f
 
 | Milestone | Tasks |
 | --- | --- |
+| T-931 WebMCP API drift | Test-first assessment of the Chrome 151–160 `document.modelContext` changes + 2026-12-01 spec draft: RED first (3 failing readiness tests), then GREEN (512 vitest, `tsc --noEmit` clean); adopted the optional Chrome 160 `waitForToolsUntil` readiness hint inside the adapter with old-browser and throwing-hint negatives; ADR-0005 holds and no core contract changed, so no schema/fixture/ADR or decision-register entry; consumer guide documents the hint; `validate.py` + link checker PASS |
 | Momentum watch — Dec check | 2026-12-02 check (due 12-01): all six signals logged with sources; signal #4 met (Chrome 151–160 `document.modelContext` changes + 2026-12-01 spec draft) → T-931 selected; #1/#2/#3/#5/#6 no pivot; harness pin drift (1.10.1 vs 1.14.0) and Brave stable 2027-01-05 noted for the next check; validate + link checker PASS |
 | First outreach send | Owner-authorized Draft 1 sent 2026-12-02 as @kefyusuf to the renamed candidate (`liberusoftware/project-ecommerce-laravel-filament`, [issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)); stale repo name/verification stamp fixed in DRAFTS.md/TARGETS.md/CONTACT-LEDGER.md, Chrome-150+ flag note added, docs link checker PASS; cool-off until 2026-12-16; delivered via [PR #83](https://github.com/kefyusuf/surfacerelay/pull/83) + external issue |
 | Dependabot first wave | T-930 all six first PRs evaluated with row-by-row check verification and merged: actions group → v7 ([PR #75](https://github.com/kefyusuf/surfacerelay/pull/75)), pip group (jsonschema ≥4.26.0 floor, ruff ≥0.17.5 floor) ([PR #73](https://github.com/kefyusuf/surfacerelay/pull/73)), typescript 7.0.2 in both packages ([PRs #72](https://github.com/kefyusuf/surfacerelay/pull/72)/[#77](https://github.com/kefyusuf/surfacerelay/pull/77)), vitest 5.1.0 in both packages ([PRs #74](https://github.com/kefyusuf/surfacerelay/pull/74)/[#76](https://github.com/kefyusuf/surfacerelay/pull/76)); each same-package pair merged sequentially with a dependabot rebase between, so the TS7+vitest5 combination is CI-proven; main green after the wave |

@@ -104,6 +104,26 @@ export class WebMcpRegistrationLifecycle {
 
     const controller = new AbortController();
 
+    // Chrome 160+ exposes a readiness hint so agents wait for the whole
+    // snapshot instead of observing a partially registered tool set.
+    // Deferring the first browser call keeps the hint ahead of registration.
+    const registration = Promise.resolve().then(
+      () => this.registerProjectedTools(projected, controller),
+    );
+    try {
+      this.modelContext.waitForToolsUntil?.(registration);
+    } catch {
+      // Feature-detected hint: a browser that rejects it keeps pre-160 behavior.
+    }
+
+    await registration;
+    return new RegistrationLease(controller);
+  }
+
+  private async registerProjectedTools(
+    projected: readonly WebMcpTool[],
+    controller: AbortController,
+  ): Promise<void> {
     try {
       for (const tool of projected) {
         await this.modelContext.registerTool(tool, {
@@ -114,7 +134,5 @@ export class WebMcpRegistrationLifecycle {
       controller.abort();
       throw error;
     }
-
-    return new RegistrationLease(controller);
   }
 }

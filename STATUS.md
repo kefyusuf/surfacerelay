@@ -25,16 +25,17 @@ The owner authorized and sent the first outreach on
 on the renamed candidate (now `liberusoftware/project-ecommerce-laravel-filament`);
 the two-week cool-off runs until 2026-12-16. The docs were corrected for
 the rename and the Chrome-150+ flag prerequisite. The December momentum
-check was completed 2026-12-02 (one day late): signal #4 (API drift) met,
-so T-931 is selected as the next task; the other five signals did not
-trigger. Outreach docs are in [PR #83](https://github.com/kefyusuf/surfacerelay/pull/83),
-not merged yet.
+check (2026-12-02) logged all six signals and met signal #4; T-931 was then
+executed test-first and delivered the optional Chrome 160 readiness hint
+inside the adapter — the core contract is unchanged and ADR-0005 holds.
+Outreach docs (#83), the momentum log (#84) and T-931 (this branch) are
+open PRs, not merged.
 
 ## Next gate
 
-T-931 is selected; beyond it the queue is signal-gated — a reply to the
-sent outreach, consumer-feedback reports, the next monthly momentum entry
-or an owner decision. Four Dependabot PRs (#79–#82) await the same
+No implementation task selected; the queue is signal-gated — a reply to
+the sent outreach, consumer-feedback reports, the next monthly momentum
+entry or an owner decision. Four Dependabot PRs (#79–#82) await the same
 row-by-row triage as T-930 (GitHub also reports 18 dependency alerts on
 main: 8 moderate, 10 low). Of the review note's two parked decisions,
 the repo description/topics were applied
