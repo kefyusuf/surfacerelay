@@ -21,6 +21,15 @@ every operating system. Native WebMCP evidence is separate and narrower: the
 through Chromium's own `document.modelContext` behind a feature flag. Separate Windows npm launch checks cover tested tooling
 paths; this POSIX recipe is not a Windows shell recipe.
 
+## Browser readiness hint (Chrome 160+)
+
+When the browser exposes `document.modelContext.waitForToolsUntil()`, the
+registration lifecycle calls it with the promise covering the whole snapshot,
+so agents do not observe a partially registered tool set. Browsers without the
+method, or that reject the hint, keep the prior registration behavior. This is
+adapter behavior behind [ADR-0005](../../docs/adr/0005-browser-api-isolation.md);
+the core action contract is unchanged.
+
 ## Opt-in native execution results (since 0.1.0-alpha.2)
 
 The default registration contract is unchanged: resolved driver values and
