@@ -35,9 +35,13 @@ open PRs, not merged.
 
 No implementation task selected; the queue is signal-gated — a reply to
 the sent outreach, consumer-feedback reports, the next monthly momentum
-entry or an owner decision. Four Dependabot PRs (#79–#82) await the same
-row-by-row triage as T-930 (GitHub also reports 18 dependency alerts on
-main: 8 moderate, 10 low). Of the review note's two parked decisions,
+entry or an owner decision. Four Dependabot PRs (#79–#82) were triaged
+2026-12-02: #79/#80 green, #81/#82 green locally (508 and 184 vitest,
+typecheck clean), but all eight php-tests matrix jobs have failed repo-wide
+since 2026-12-02 (`Target class [filament] does not exist`) even on docs-only
+PR #83 — a separate CI drift. No merge performed; GitHub also reports 18
+dependency alerts on main (8 moderate, 10 low). Of the review note's two
+parked decisions,
 the repo description/topics were applied
 with owner approval and the npm `latest` dist-tag stays at alpha.1; the
 review backlog holds further parked candidates, none selected. The

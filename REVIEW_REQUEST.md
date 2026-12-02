@@ -23,12 +23,19 @@ Current gates on every PR: contract, php-lint, python-lint, browser,
 phpstan (branch protection) + the full validate suite. Open stacked PRs:
 [#83](https://github.com/kefyusuf/surfacerelay/pull/83) (outreach docs),
 [#84](https://github.com/kefyusuf/surfacerelay/pull/84) (momentum log),
-and this branch (T-931 adapter change). The first outreach was sent
+[#85](https://github.com/kefyusuf/surfacerelay/pull/85) (T-931 adapter
+change) and this branch (wave-2 triage). The first outreach was sent
 2026-12-02 as @kefyusuf
 ([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)).
 The December momentum check logged all six signals and met signal #4;
 T-931 was delivered test-first (RED: 3 failing tests; GREEN: 512 vitest,
 typecheck clean): optional Chrome 160 `waitForToolsUntil` hint in the
-adapter, no core contract change. Remaining work is signal-gated (a reply
-to the send, consumer feedback, the next monthly entry) plus the four
-open Dependabot PRs (#79–#82).
+adapter, no core contract change. Wave 2 (#79–#82) was triaged green
+locally/CI but not merged: #79 lock refresh kept `content-hash` and
+`composer.json` unchanged; #80 floors verified with local pip/validate/ruff;
+#81/#82 passed 508/184 vitest tests and typecheck. All eight php-tests
+jobs have failed since 2026-12-02 with `Target class [filament] does not
+exist` on docs-only #83 too — a separate CI drift, next task candidate.
+Recommended merge order when authorized: #79, #80, then #81 and #82
+sequentially. Remaining signal-gated work: a reply to the send, consumer
+feedback and the next monthly entry.
