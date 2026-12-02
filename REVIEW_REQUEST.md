@@ -1,7 +1,7 @@
 # Review handoff
 
-No open branch. `main` is current and green after the infrastructure cycle
-and the first Dependabot wave (2026-11-19):
+No open branch. `main` is current after the outreach send, the December
+momentum check, T-931/T-932 and the second Dependabot wave (2026-12-02):
 
 - T-923…T-926: sector-norms review record + pre-outreach hygiene
   ([PR #67](https://github.com/kefyusuf/surfacerelay/pull/67)), PHPStan
@@ -20,15 +20,12 @@ and the first Dependabot wave (2026-11-19):
   same-package pairs merged sequentially so the combined tree is CI-proven.
 
 Current gates on every PR: contract, php-lint, python-lint, browser,
-phpstan (branch protection) + the full validate suite. Merged: #88
-(T-932 php-tests drift fix), #83 (outreach docs), #84 (momentum log),
-#85 (T-931 adapter change). This PR records wave-2 triage. The first
-outreach was sent 2026-12-02 as @kefyusuf
-([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)).
-Wave 2 (#79–#82) was triaged green locally/CI but not merged: #79 lock
-refresh kept `content-hash` and `composer.json` unchanged; #80 floors
-verified with local pip/validate/ruff; #81/#82 passed 508/184 vitest tests
-and typecheck. The repo-wide php-tests drift was fixed by #88, so the
-remaining PRs are ready once re-run. Recommended merge order: #79, #80,
-then #81 and #82 sequentially. Remaining signal-gated work: a reply to
-the send, consumer feedback and the next monthly entry.
+phpstan (branch protection) + the full validate suite. Merged 2026-12-02:
+#88 (T-932 php-tests drift fix, main-based), #83 (outreach docs),
+#84 (momentum log), #85 (T-931 adapter change), #86 (wave-2 triage),
+#79/#80/#81/#82 (Dependabot wave 2). The first outreach was sent as
+@kefyusuf ([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130));
+cool-off until 2026-12-16. One open candidate: #89 (fast-uri lock-only
+bump, checks green). Remaining work is signal-gated: a reply to the send,
+consumer feedback, the next monthly momentum entry, and owner selection
+of #89 or parked backlog items.
