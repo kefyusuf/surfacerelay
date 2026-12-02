@@ -28,8 +28,7 @@ the rename and the Chrome-150+ flag prerequisite. The December momentum
 check (2026-12-02) logged all six signals and met signal #4; T-931 was then
 executed test-first and delivered the optional Chrome 160 readiness hint
 inside the adapter — the core contract is unchanged and ADR-0005 holds.
-Outreach docs (#83), the momentum log (#84) and T-931 (this branch) are
-open PRs, not merged.
+Outreach docs (#83) and the momentum log (#84) are merged; T-931 is this PR.
 
 ## Next gate
 

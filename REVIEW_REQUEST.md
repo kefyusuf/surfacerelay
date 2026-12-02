@@ -20,11 +20,9 @@ and the first Dependabot wave (2026-11-19):
   same-package pairs merged sequentially so the combined tree is CI-proven.
 
 Current gates on every PR: contract, php-lint, python-lint, browser,
-phpstan (branch protection) + the full validate suite. Open stacked PRs:
-[#83](https://github.com/kefyusuf/surfacerelay/pull/83) (outreach docs),
-[#84](https://github.com/kefyusuf/surfacerelay/pull/84) (momentum log),
-and this branch (T-931 adapter change). The first outreach was sent
-2026-12-02 as @kefyusuf
+phpstan (branch protection) + the full validate suite. Merged: #88
+(T-932 php-tests drift fix), #83 (outreach docs), #84 (momentum log).
+This PR delivers T-931. The first outreach was sent 2026-12-02 as @kefyusuf
 ([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)).
 The December momentum check logged all six signals and met signal #4;
 T-931 was delivered test-first (RED: 3 failing tests; GREEN: 512 vitest,
