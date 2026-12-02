@@ -10,6 +10,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Contracts\AuthenticatedActorResolver;
 use SurfaceRelay\Laravel\Contracts\TenantResolver;
 use SurfaceRelay\Laravel\Filament\Context\FilamentActiveFilterContextResolver;
@@ -24,6 +25,8 @@ use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestTablePage;
 
 final class FilamentActiveFilterPageIntegrationTest extends TestCase
 {
+    use RegistersFilamentProviders;
+
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');

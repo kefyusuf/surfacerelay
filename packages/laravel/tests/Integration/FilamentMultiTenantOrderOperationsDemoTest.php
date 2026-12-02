@@ -7,6 +7,7 @@ namespace SurfaceRelay\Laravel\Tests\Integration;
 use Illuminate\Database\Schema\Blueprint;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Enums\ContextRequirement;
 use SurfaceRelay\Laravel\Filament\Context\FilamentActiveFilterContextResolver;
 use SurfaceRelay\Laravel\Result\ConfirmationChallenge;
@@ -18,7 +19,9 @@ use SurfaceRelay\Laravel\Tests\Support\FilamentOrderDemoHarness;
 
 final class FilamentMultiTenantOrderOperationsDemoTest extends TestCase
 {
-    protected function getPackageProviders($app): array
+    use RegistersFilamentProviders;
+
+    protected function filamentAdditionalPackageProviders($app): array
     {
         return [LivewireServiceProvider::class];
     }

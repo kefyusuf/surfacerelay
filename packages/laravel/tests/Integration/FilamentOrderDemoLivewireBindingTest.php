@@ -7,6 +7,7 @@ namespace SurfaceRelay\Laravel\Tests\Integration;
 use Illuminate\Database\Schema\Blueprint;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Binding\BindingIdGenerator;
 use SurfaceRelay\Laravel\Definition\ActionDefinition;
 use SurfaceRelay\Laravel\Enums\ActionEffect;
@@ -28,7 +29,9 @@ use SurfaceRelay\Laravel\Tests\Support\FilamentOrderDemoHarness;
 
 final class FilamentOrderDemoLivewireBindingTest extends TestCase
 {
-    protected function getPackageProviders($app): array
+    use RegistersFilamentProviders;
+
+    protected function filamentAdditionalPackageProviders($app): array
     {
         return [LivewireServiceProvider::class];
     }
