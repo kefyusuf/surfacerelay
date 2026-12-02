@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Audit\AuditClock;
 use SurfaceRelay\Laravel\Audit\AuditEventFactory;
 use SurfaceRelay\Laravel\Audit\AuditTrustedContextEntry;
@@ -38,6 +39,8 @@ use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestTablePage;
 
 final class FilamentCurrentSelectionTrustControlsIntegrationTest extends TestCase
 {
+    use RegistersFilamentProviders;
+
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');

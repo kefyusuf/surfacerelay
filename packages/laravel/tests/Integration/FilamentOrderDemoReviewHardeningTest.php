@@ -8,6 +8,7 @@ use Illuminate\Auth\GenericUser;
 use Illuminate\Database\Schema\Blueprint;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Tests\Fixtures\Filament\OrderDemo\ListOrders;
 use SurfaceRelay\Laravel\Tests\Fixtures\Filament\OrderDemo\Order;
 use SurfaceRelay\Laravel\Tests\Fixtures\Filament\OrderDemo\OrderDemoPageActions;
@@ -15,7 +16,9 @@ use SurfaceRelay\Laravel\Tests\Support\FilamentOrderDemoHarness;
 
 final class FilamentOrderDemoReviewHardeningTest extends TestCase
 {
-    protected function getPackageProviders($app): array
+    use RegistersFilamentProviders;
+
+    protected function filamentAdditionalPackageProviders($app): array
     {
         return [LivewireServiceProvider::class];
     }

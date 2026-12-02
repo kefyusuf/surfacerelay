@@ -7,6 +7,7 @@ namespace SurfaceRelay\Laravel\Tests\Integration;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Contracts\AuthenticatedActorResolver;
 use SurfaceRelay\Laravel\Contracts\TenantResolver;
 use SurfaceRelay\Laravel\Enums\ContextRequirement;
@@ -22,6 +23,8 @@ use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestTableResource;
 
 final class FilamentTrustedContextComposerSelectionIntegrationTest extends TestCase
 {
+    use RegistersFilamentProviders;
+
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');
