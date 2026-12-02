@@ -28,17 +28,16 @@ the rename and the Chrome-150+ flag prerequisite. The December momentum
 check (2026-12-02) logged all six signals and met signal #4; T-931 was then
 executed test-first and delivered the optional Chrome 160 readiness hint
 inside the adapter — the core contract is unchanged and ADR-0005 holds.
-Outreach docs (#83) and the momentum log (#84) are merged; T-931 is this PR.
+Outreach docs (#83), the momentum log (#84), T-931 (#85), the php-tests
+drift fix (#88) and Dependabot wave 2 (#79–#82) are all merged.
 
 ## Next gate
 
 No implementation task selected; the queue is signal-gated — a reply to
 the sent outreach, consumer-feedback reports, the next monthly momentum
-entry or an owner decision. Four Dependabot PRs (#79–#82) were triaged
-2026-12-02: #79/#80 green, #81/#82 green locally (508 and 184 vitest,
-typecheck clean). The repo-wide php-tests drift (`Target class [filament]
-does not exist`) was fixed by #88 and merged; no wave-2 PR merged yet.
-GitHub also reports 18 dependency alerts on main (8 moderate, 10 low). Of the review note's two
+entry or an owner decision. One new Dependabot PR is open: #89 (fast-uri
+lock-only bump in openapi-importer, checks green). GitHub reports 11 open
+dependency alerts on main (5 medium, 6 low). Of the review note's two
 parked decisions, the repo description/topics were applied with owner
 approval and the npm `latest` dist-tag stays at alpha.1; the review
 backlog holds further parked candidates, none selected. The
