@@ -23,9 +23,9 @@ Current gates on every PR: contract, php-lint, python-lint, browser,
 phpstan (branch protection) + the full validate suite. Merged 2026-12-02:
 #88 (T-932 php-tests drift fix, main-based), #83 (outreach docs),
 #84 (momentum log), #85 (T-931 adapter change), #86 (wave-2 triage),
-#79/#80/#81/#82 (Dependabot wave 2). The first outreach was sent as
-@kefyusuf ([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130));
-cool-off until 2026-12-16. One open candidate: #89 (fast-uri lock-only
-bump, checks green). Remaining work is signal-gated: a reply to the send,
-consumer feedback, the next monthly momentum entry, and owner selection
-of #89 or parked backlog items.
+#79/#80/#81/#82 (Dependabot wave 2), #89 (fast-uri lock-only bump).
+The first outreach was sent as @kefyusuf
+([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130));
+cool-off until 2026-12-16. No open PRs. Remaining work is signal-gated:
+a reply to the send, consumer feedback, the next monthly momentum entry,
+and owner selection of parked backlog items.
