@@ -20,7 +20,10 @@ and the first Dependabot wave (2026-11-19):
   same-package pairs merged sequentially so the combined tree is CI-proven.
 
 Current gates on every PR: contract, php-lint, python-lint, browser,
-phpstan (branch protection) + the full validate suite. Remaining open
-work is signal-gated (TASKS.md): the parked outreach send, consumer
-feedback, the monthly momentum check (due 2026-12-01) and future
-Dependabot waves.
+phpstan (branch protection) + the full validate suite. The first
+outreach was sent 2026-12-02 as @kefyusuf
+([issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130))
+after correcting the outreach docs for the candidate's repo rename;
+no PR, no open branch. Remaining open work is signal-gated (TASKS.md):
+a reply to that send, consumer feedback, the overdue momentum check
+(due 2026-12-01) and the four open Dependabot PRs (#79–#82).

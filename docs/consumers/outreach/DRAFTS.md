@@ -6,24 +6,25 @@ log every send in [CONTACT-LEDGER.md](CONTACT-LEDGER.md), wait two weeks
 before any follow-up. The drafts are deliberately short; the details live in
 the linked documents. Do not mass-post; do not paraphrase away the honesty.
 
-Verified on 2026-10-28 via the GitHub API; re-check before sending.
+Re-verified 2026-12-02 via the GitHub API (repo renamed; pushed 2026-11-29);
+re-check before any further send.
 
 ---
 
-## Draft 1 — liberu-ecommerce/ecommerce-laravel
+## Draft 1 — liberusoftware/project-ecommerce-laravel-filament (formerly liberu-ecommerce/ecommerce-laravel)
 
-Channel: GitHub issue on `liberu-ecommerce/ecommerce-laravel` (open issues are active).
+Channel: GitHub issue on `liberusoftware/project-ecommerce-laravel-filament` (canonical name at the 2026-12-02 re-verification; the old `liberu-ecommerce/ecommerce-laravel` URL 301-redirects here; open issues are active).
 
 > **Subject: Exposing one read-only "order inspect" action to WebMCP agents — would you try it?**
 >
-> Hi liberu team — your `ecommerce-laravel` is on Filament ^5.11 / Laravel ^13.38 / Livewire ^4.4.8, which is exactly the stack a small experiment of mine is verified against (I ran the whole acceptance on Filament 5.11).
+> Hi liberu team — your ecommerce app is on Filament ^5.11 / Laravel ^13.38 / Livewire ^4.4.8, which is exactly the stack a small experiment of mine is verified against (I ran the whole acceptance on Filament 5.11).
 >
-> SurfaceRelay is an Apache-2.0, unofficial experiment that lets a Filament 5 app expose **one read-only action** — e.g. "inspect this order" — so a WebMCP-capable Chrome agent can discover and invoke it, while every security decision stays in your code: your Gate, your tenant logic, your audit trail. Caller input is never trusted.
+> SurfaceRelay is an Apache-2.0, unofficial experiment that lets a Filament 5 app expose **one read-only action** — e.g. "inspect this order" — so a Chrome 150+ agent (with the WebMCP feature enabled) can discover and invoke it, while every security decision stays in your code: your Gate, your tenant logic, your audit trail. Caller input is never trusted.
 >
 > The ask: one unassisted pass (60–120 min, read-only, published packages only) through the quickstart on your own app, then a short report — including "I got stuck and gave up", which is equally valuable: https://github.com/kefyusuf/surfacerelay/blob/main/docs/consumers/getting-started.md
 >
 > Details and boundaries: https://github.com/kefyusuf/surfacerelay/blob/main/docs/consumers/outreach/OUTREACH.md
-> Reports go through the *Consumer feedback* issue template; nothing is used as marketing, and no follow-up pressure. Feedback welcome here or on that template — and if this solves a problem you did not have, that is a useful answer too.
+> Reports go through the *Consumer feedback* issue template on the SurfaceRelay repository; nothing is used as marketing, and no follow-up pressure. Feedback welcome here or on that template — and if this solves a problem you did not have, that is a useful answer too.
 
 ---
 
@@ -59,7 +60,7 @@ Channel: GitHub discussion or issue on `tomatophp/filament-ecommerce`.
 
 ## Send checklist (per candidate)
 
-1. Re-verify `pushed_at` and the Filament constraint on the send day.
+1. Re-verify the canonical repo name, `pushed_at` and the Filament constraint on the send day.
 2. `python scripts/check_docs_links.py` — every link a candidate may click
    must resolve before outreach goes out.
 3. Pick the channel from the draft; open the issue/discussion as @kefyusuf.
