@@ -19,11 +19,24 @@ interface RegistrationCall {
 
 class RecordingModelContext implements WebMcpModelContext {
   readonly calls: RegistrationCall[] = [];
+  readonly readinessCalls: Promise<unknown>[] = [];
   onRegister?: (tool: WebMcpTool, options: WebMcpRegisterToolOptions) => Promise<void>;
+  onReadiness?: (promise: Promise<unknown>) => void;
 
   async registerTool(tool: WebMcpTool, options: WebMcpRegisterToolOptions): Promise<void> {
     this.calls.push({ tool, options });
     await this.onRegister?.(tool, options);
+  }
+
+  waitForToolsUntil(promise: Promise<unknown>): void {
+    this.readinessCalls.push(promise);
+    this.onReadiness?.(promise);
+  }
+}
+
+class LegacyModelContext implements WebMcpModelContext {
+  async registerTool(): Promise<void> {
+    return undefined;
   }
 }
 
@@ -109,6 +122,15 @@ function deferred<T>(): {
 async function nextMicrotask(): Promise<void> {
   await Promise.resolve();
   await Promise.resolve();
+}
+
+function settlementTracker(promise: Promise<unknown>): () => boolean {
+  let settled = false;
+  void promise.then(
+    () => { settled = true; },
+    () => { settled = true; },
+  );
+  return () => settled;
 }
 
 describe('WebMCP registration lifecycle', () => {
@@ -297,6 +319,69 @@ describe('WebMCP registration lifecycle', () => {
 
     expect(requireDriver).not.toHaveBeenCalled();
     expect(execute).not.toHaveBeenCalled();
+    lease.dispose();
+  });
+
+  it('signals tool readiness until the whole snapshot is registered on Chrome 160+', async () => {
+    const context = new RecordingModelContext();
+    const firstRegistration = deferred<void>();
+    context.onRegister = async (tool) => {
+      if (tool.name === 'a.one.v1') return firstRegistration.promise;
+      return undefined;
+    };
+    const lifecycle = new WebMcpRegistrationLifecycle(context, registryWithLivewire());
+
+    const pending = lifecycle.register([candidate('b.two'), candidate('a.one')]);
+    await nextMicrotask();
+
+    expect(context.readinessCalls).toHaveLength(1);
+    const isSettled = settlementTracker(context.readinessCalls[0]);
+    await nextMicrotask();
+    expect(isSettled()).toBe(false);
+    expect(context.calls.map((call) => call.tool.name)).toEqual(['a.one.v1']);
+
+    firstRegistration.resolve(undefined);
+    const lease = await pending;
+    await nextMicrotask();
+
+    expect(context.calls.map((call) => call.tool.name)).toEqual(['a.one.v1', 'b.two.v1']);
+    expect(isSettled()).toBe(true);
+    lease.dispose();
+  });
+
+  it('releases the readiness signal when a registration fails', async () => {
+    const context = new RecordingModelContext();
+    const failure = new DOMException('denied', 'NotAllowedError');
+    context.onRegister = async () => { throw failure; };
+    const lifecycle = new WebMcpRegistrationLifecycle(context, registryWithLivewire());
+
+    await expect(lifecycle.register([candidate()])).rejects.toBe(failure);
+    await nextMicrotask();
+
+    expect(context.readinessCalls).toHaveLength(1);
+    const isSettled = settlementTracker(context.readinessCalls[0]);
+    await nextMicrotask();
+    expect(isSettled()).toBe(true);
+  });
+
+  it('registers normally on browsers without waitForToolsUntil', async () => {
+    const context = new LegacyModelContext();
+    const lifecycle = new WebMcpRegistrationLifecycle(context, registryWithLivewire());
+
+    const lease = await lifecycle.register([candidate()]);
+
+    expect(() => lease.dispose()).not.toThrow();
+  });
+
+  it('still registers when the browser readiness signal throws', async () => {
+    const context = new RecordingModelContext();
+    context.onReadiness = () => { throw new DOMException('denied', 'NotAllowedError'); };
+    const lifecycle = new WebMcpRegistrationLifecycle(context, registryWithLivewire());
+
+    const lease = await lifecycle.register([candidate()]);
+
+    expect(context.calls).toHaveLength(1);
+    expect(context.readinessCalls).toHaveLength(1);
     lease.dispose();
   });
 });

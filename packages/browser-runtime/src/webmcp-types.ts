@@ -51,4 +51,7 @@ export interface WebMcpModelContext {
     tool: WebMcpTool,
     options: WebMcpRegisterToolOptions,
   ): Promise<void>;
+
+  /** Chrome 160+ readiness hint. Optional so older surfaces keep their behavior. */
+  waitForToolsUntil?(promise: Promise<unknown>): void;
 }
