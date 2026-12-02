@@ -6,6 +6,7 @@ namespace SurfaceRelay\Laravel\Tests\Integration;
 
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Contracts\ActionExecutor;
 use SurfaceRelay\Laravel\Contracts\AuthenticatedActorResolver;
 use SurfaceRelay\Laravel\Contracts\TenantResolver;
@@ -36,6 +37,8 @@ use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestTablePage;
 
 final class FilamentCurrentSelectionGatewayIntegrationTest extends TestCase
 {
+    use RegistersFilamentProviders;
+
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');

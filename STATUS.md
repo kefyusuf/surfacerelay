@@ -28,8 +28,8 @@ the rename and the Chrome-150+ flag prerequisite. The December momentum
 check (2026-12-02) logged all six signals and met signal #4; T-931 was then
 executed test-first and delivered the optional Chrome 160 readiness hint
 inside the adapter — the core contract is unchanged and ADR-0005 holds.
-Outreach docs (#83), the momentum log (#84) and T-931 (this branch) are
-open PRs, not merged.
+Outreach docs (#83), the momentum log (#84), T-931 (#85), wave-2 triage
+(#86) and T-932 (this branch) are open PRs, not merged.
 
 ## Next gate
 
@@ -37,10 +37,12 @@ No implementation task selected; the queue is signal-gated — a reply to
 the sent outreach, consumer-feedback reports, the next monthly momentum
 entry or an owner decision. Four Dependabot PRs (#79–#82) were triaged
 2026-12-02: #79/#80 green, #81/#82 green locally (508 and 184 vitest,
-typecheck clean), but all eight php-tests matrix jobs have failed repo-wide
-since 2026-12-02 (`Target class [filament] does not exist`) even on docs-only
-PR #83 — a separate CI drift. No merge performed; GitHub also reports 18
-dependency alerts on main (8 moderate, 10 low). Of the review note's two
+typecheck clean). The repo-wide php-tests drift (`Target class [filament]
+does not exist` on docs-only PR #83 too) was fixed by T-932: explicit
+Filament/Livewire provider registration in affected Testbench classes,
+verified locally with fresh Filament 5.12.4 (613 PHPUnit tests, PHPStan
+clean). No merge performed; GitHub also reports 18 dependency alerts on
+main (8 moderate, 10 low). Of the review note's two
 parked decisions, the repo description/topics were applied with owner
 approval and the npm `latest` dist-tag stays at alpha.1; the review
 backlog holds further parked candidates, none selected. The

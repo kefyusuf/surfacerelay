@@ -7,6 +7,7 @@ namespace SurfaceRelay\Laravel\Tests\Integration;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use SurfaceRelay\Laravel\Filament\Context\FilamentCurrentSelectionResolver;
 use SurfaceRelay\Laravel\Filament\Context\InvalidFilamentCurrentSelection;
 use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestRecord;
@@ -14,6 +15,8 @@ use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestTablePage;
 
 final class FilamentCurrentSelectionPageIntegrationTest extends TestCase
 {
+    use RegistersFilamentProviders;
+
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');

@@ -6,6 +6,7 @@ namespace SurfaceRelay\Laravel\Tests\Unit;
 
 use Illuminate\Database\Schema\Blueprint;
 use Orchestra\Testbench\TestCase;
+use SurfaceRelay\Laravel\Tests\Support\RegistersFilamentProviders;
 use RuntimeException;
 use SurfaceRelay\Laravel\Filament\Context\FilamentActiveFilterContextResolver;
 use SurfaceRelay\Laravel\Filament\Context\FilamentContextExposure;
@@ -16,6 +17,8 @@ use SurfaceRelay\Laravel\Tests\Fixtures\Filament\TestTablePage;
 
 final class FilamentActiveFilterContextResolverTest extends TestCase
 {
+    use RegistersFilamentProviders;
+
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');
