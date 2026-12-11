@@ -142,6 +142,99 @@ final class ActionBusTest extends TestCase
     }
 
     // ------------------------------------------------------------------
+    // Exceptional paths: the audit finalizer boundary (#96)
+    //
+    // The finalizer runs exactly once for normalized completed/halted
+    // outcomes only. A stage exception propagates unchanged with no
+    // finalizer record and no re-execution; an audit-sink failure during
+    // finalization also propagates instead of returning the outcome, so
+    // the caller must treat the dispatch outcome as unknown. Neither path
+    // may invent a success result or silently redispatch.
+    // ------------------------------------------------------------------
+
+    public function test_stage_exception_propagates_unchanged_without_audit_finalization(): void
+    {
+        $log = [];
+        $failure = new \RuntimeException('executor-failure-marker');
+        $executionRuns = 0;
+        $handlers = $this->defaultHandlers($log);
+        $handlers[ActionPipelineStage::Execution->value] = new FakeStageHandler(
+            ActionPipelineStage::Execution,
+            $log,
+            static function (ActionPipelineState $state) use ($failure, &$executionRuns) {
+                $executionRuns++;
+                throw $failure;
+            },
+        );
+
+        try {
+            $this->makeBus($handlers)->dispatch($this->makeCall());
+            self::fail('Stage exception must propagate.');
+        } catch (\RuntimeException $caught) {
+            self::assertSame($failure, $caught, 'The primary application failure remains authoritative.');
+        }
+
+        self::assertSame(
+            ['input_validation', 'authorization', 'idempotency', 'confirmation', 'execution'],
+            $log,
+            'No later stage and no audit finalization run after an exceptional stage failure.',
+        );
+        self::assertSame(1, $executionRuns, 'The failing stage runs exactly once; nothing redispatches it.');
+        self::assertSame(0, $this->auditor->calls, 'Exceptional attempts are not audit-finalized.');
+    }
+
+    public function test_audit_sink_failure_propagates_instead_of_returning_completed_outcome(): void
+    {
+        $log = [];
+        $failure = new \RuntimeException('audit-sink-failure-marker');
+        $auditor = new ThrowingAuditor($failure);
+        $bus = new ActionBus(
+            $this->registry($this->definition()),
+            $auditor,
+            $this->defaultHandlers($log),
+        );
+
+        try {
+            $bus->dispatch($this->makeCall());
+            self::fail('Audit-sink failure must propagate.');
+        } catch (\RuntimeException $caught) {
+            self::assertSame($failure, $caught);
+        }
+
+        self::assertSame(1, $auditor->calls, 'The finalizer is attempted exactly once.');
+        self::assertSame(
+            ['input_validation', 'authorization', 'idempotency', 'confirmation', 'execution', 'output_policy'],
+            $log,
+            'Execution already happened exactly once; the sink failure invents no success outcome.',
+        );
+    }
+
+    public function test_audit_sink_failure_on_halted_path_propagates_instead_of_returning_halt(): void
+    {
+        $log = [];
+        $failure = new \RuntimeException('audit-sink-failure-marker');
+        $auditor = new ThrowingAuditor($failure);
+        $handlers = $this->defaultHandlers($log);
+        $handlers[ActionPipelineStage::Authorization->value] =
+            FakeStageHandler::halting(ActionPipelineStage::Authorization, $log, 'denied');
+        $bus = new ActionBus(
+            $this->registry($this->definition()),
+            $auditor,
+            $handlers,
+        );
+
+        try {
+            $bus->dispatch($this->makeCall());
+            self::fail('Audit-sink failure must propagate.');
+        } catch (\RuntimeException $caught) {
+            self::assertSame($failure, $caught);
+        }
+
+        self::assertSame(['input_validation', 'authorization'], $log);
+        self::assertSame(1, $auditor->calls);
+    }
+
+    // ------------------------------------------------------------------
     // Trusted context requirement check (built-in kernel step)
     // ------------------------------------------------------------------
 
@@ -431,6 +524,19 @@ final class FakeStageHandler implements ActionPipelineStageHandler
             return ActionPipelineDecision::continueWith($result);
         }
         return ActionPipelineDecision::continueWith($state);
+    }
+}
+
+final class ThrowingAuditor implements ActionPipelineAuditor
+{
+    public int $calls = 0;
+
+    public function __construct(private readonly \RuntimeException $failure) {}
+
+    public function record(ActionCall $call, ActionPipelineOutcome $outcome): void
+    {
+        $this->calls++;
+        throw $this->failure;
     }
 }
 

@@ -12,11 +12,7 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-Owner-selected from the 2026-12-06 candidate issues (#96–#99), executed
-sequentially as separate PRs with no merge before owner approval: #96
-audit-boundary qualification, #97 browser capability/evidence mapping
-and #98 acceptance gate-to-evidence map delivered as PRs; #99 and the
-Dependabot alert queue follow.
+[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101) merged. This change covers bounded acceptance evidence mapping ([#102](https://github.com/kefyusuf/surfacerelay/pull/102)). Remaining in sequence: [#103](https://github.com/kefyusuf/surfacerelay/pull/103), [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
 
 No implementation task was previously selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,

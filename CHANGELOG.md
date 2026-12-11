@@ -41,6 +41,12 @@ the merge PRs.
 - PHPStan static analysis for `packages/laravel` (`phpstan.neon`, level 5
   with a committed 23-entry baseline of deliberate fail-closed runtime
   guards); a new CI job fails on any finding outside the baseline. T-924.
+- Browser capability/evidence map (#97, `docs/BROWSER-CAPABILITY-EVIDENCE.md`):
+  per-artifact (alpha.3 vs main/unreleased) and per-native-host evidence
+  labels — native receipt, registry acceptance, hosted wiring, mocked
+  unit, missing — including the recorded gap that the unreleased Chrome
+  160+ `waitForToolsUntil` hint has mocked evidence only. No behavior,
+  contract or release change.
 - Opt-in Chrome 160 tool-readiness hint: `WebMcpRegistrationLifecycle`
   calls `document.modelContext.waitForToolsUntil()` when the browser
   exposes it, so agents do not observe a partially registered tool
@@ -50,6 +56,15 @@ the merge PRs.
 
 ### Fixed
 
+- Audit-finalizer claims narrowed to the implemented boundary (#96): only
+  dispatches reaching a normalized completed/halted outcome are finalized
+  exactly once; exceptional dispatches propagate the primary failure with
+  no finalizer record, and audit-sink failures propagate instead of the
+  outcome (unknown outcome, no automatic redispatch). Consumer guides and
+  the architecture pipeline note now state this boundary and the
+  application-owned evidence responsibility; three synthetic negative
+  tests lock it. Documentation and tests only; no runtime or contract
+  change. PR #100.
 - A2-02 integration gate reconciled with bounded historical proofs (#98):
   the original pre-execution checklist is marked historical and a compact
   gate-to-evidence map separates schema validation, driver conformance,

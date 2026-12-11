@@ -20,7 +20,16 @@ use SurfaceRelay\Laravel\Result\CoreActionErrorCode;
  *     → trusted context requirement check (kernel, except human_confirmation)
  *     → input_validation → authorization → idempotency → confirmation
  *     → execution → output_policy
- *     → audit finalizer (exactly once, after the final outcome is known)
+ *     → audit finalizer (exactly once for normalized completed/halted
+ *       outcomes, after the final outcome is known)
+ *
+ * Exceptional paths (resolution failure, any stage throwing — including the
+ * executor, whose side effect may already have happened — and invariant
+ * violations) propagate the primary exception unchanged and bypass the
+ * finalizer; there is no audit record and no invented rollback or success.
+ * A finalizer failure also propagates in place of the outcome, leaving the
+ * caller with an unknown outcome to inspect before any retry. See
+ * ActionPipelineAuditor for the full boundary.
  *
  * A completed exact idempotency replay is the only internal plan allowed to
  * skip confirmation and execution. Validation and authorization have already

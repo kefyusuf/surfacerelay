@@ -69,7 +69,11 @@ the backlog below; this table is not a live status list.
    indeterminate mark in
    [ActionExecutionStage](../../packages/laravel/src/Runtime/Pipeline/ActionExecutionStage.php)
    is justified (conservative in-progress row blocks re-execution) but
-   unobservable without audit instrumentation.
+   unobservable without audit instrumentation. Issue #96 clarified the
+   documentation boundary (exceptional dispatches are not audit-finalized;
+   applications own that evidence) and locked it with negative tests; adding
+   observability instrumentation for the transition itself remains parked
+   here, not duplicated by #96.
 4. **Conformance target depends on a `.tmp` build output**
    ([browser-htmx.json](../../conformance/targets/browser-htmx.json)) — a
    build step must precede conformance runs or they fail; fragile.
