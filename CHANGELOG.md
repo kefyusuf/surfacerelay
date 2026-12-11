@@ -50,6 +50,14 @@ the merge PRs.
 
 ### Fixed
 
+- A2-02 integration gate reconciled with bounded historical proofs (#98):
+  the original pre-execution checklist is marked historical and a compact
+  gate-to-evidence map separates schema validation, driver conformance,
+  registry acceptance, simulated write effects, the independently wired
+  read-only consumer, external adoption and production qualification
+  (A2-04–A2-07 remain pending). Report intake now states the
+  sanitized-evidence/private-reporting rule for public recording.
+  Documentation only; no contract, outreach or runtime change.
 - Filament notification drift: the confirmation approval integration test now
   registers the Filament support/notifications providers with array stores,
   restoring `assertNotified` under Filament >= 5.10.2's scoped
