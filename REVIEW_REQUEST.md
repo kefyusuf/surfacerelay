@@ -6,7 +6,7 @@ narrowed to normalized completed/halted finalization, 3 synthetic
 negative tests; PHPUnit 616 / PHPStan / validate / link checker green
 locally) and #97 browser capability/evidence map (alpha.3 vs
 main/unreleased, native-evidence gap for the Chrome 160+ hint retained;
-512 vitest green). #98–#99 and the Dependabot alert queue (#95 + 17
+512 vitest green, [PR #101](https://github.com/kefyusuf/surfacerelay/pull/101)). #98–#99 and the Dependabot alert queue (#95 + 17
 alerts) follow in order.
 
 `main` is current after the outreach send, the December
