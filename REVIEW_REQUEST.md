@@ -1,6 +1,13 @@
 # Review handoff
 
-No open branch. `main` is current after the outreach send, the December
+Open for review: owner-selected issue sequence executed as separate PRs,
+no merges before owner approval — #96 audit-boundary qualification
+([PR #100](https://github.com/kefyusuf/surfacerelay/pull/100): docs narrowed to normalized
+completed/halted finalization, 3 synthetic negative tests, PHPUnit 616 /
+PHPStan / validate / link checker green locally); #97–#99 and the
+Dependabot alert queue (#95 + 17 alerts) follow in order.
+
+`main` is current after the outreach send, the December
 momentum check, T-931/T-932/T-933 and Dependabot waves 2–3 (2026-12-02);
 no open dependency alerts:
 

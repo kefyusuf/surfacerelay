@@ -61,7 +61,15 @@ The minimal read-only path (all CI-verified — see
 - one ~30-line self-guarding registration module and an import map.
 
 In exchange: caller input stays untrusted, discovery never grants authority,
-unsupported surfaces fail closed, and every dispatch is audited server-side.
+unsupported surfaces fail closed, and every dispatch that reaches a
+normalized outcome (completed or explicitly halted) is finalized exactly
+once through the server-side audit port. The boundary matters: a dispatch
+that ends in an application exception propagates that exception without an
+audit-finalizer record, and an unavailable audit sink surfaces as an
+exception instead of a result — in both cases the outcome is unknown, you
+log the attempt in your own adapter (correlation id, minimized evidence, no
+payloads or secrets), and nothing redispatches automatically. See the
+[audit boundary](laravel.md#audit-boundary-what-the-finalizer-does-and-does-not-cover).
 
 ## See also
 
