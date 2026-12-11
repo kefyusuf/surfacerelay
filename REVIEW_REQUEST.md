@@ -1,6 +1,6 @@
 # Review handoff
 
-[#100](https://github.com/kefyusuf/surfacerelay/pull/100) merged. This change covers browser capability and native evidence mapping ([#101](https://github.com/kefyusuf/surfacerelay/pull/101)). Remaining in sequence: [#102](https://github.com/kefyusuf/surfacerelay/pull/102), [#103](https://github.com/kefyusuf/surfacerelay/pull/103), [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
+[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101) merged. This change covers bounded acceptance evidence mapping ([#102](https://github.com/kefyusuf/surfacerelay/pull/102)). Remaining in sequence: [#103](https://github.com/kefyusuf/surfacerelay/pull/103), [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
 
 Scope and verification are recorded in the linked PRs. The browser and
 acceptance evidence remains artifact- and host-specific; the generated

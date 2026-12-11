@@ -12,7 +12,7 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-[#100](https://github.com/kefyusuf/surfacerelay/pull/100) merged. This change covers browser capability and native evidence mapping ([#101](https://github.com/kefyusuf/surfacerelay/pull/101)). Remaining in sequence: [#102](https://github.com/kefyusuf/surfacerelay/pull/102), [#103](https://github.com/kefyusuf/surfacerelay/pull/103), [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
+[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101) merged. This change covers bounded acceptance evidence mapping ([#102](https://github.com/kefyusuf/surfacerelay/pull/102)). Remaining in sequence: [#103](https://github.com/kefyusuf/surfacerelay/pull/103), [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
 
 No implementation task was previously selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,

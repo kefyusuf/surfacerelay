@@ -35,6 +35,15 @@ reactions, and that **a single report never triggers feature work**.
   outreach success criterion; record it in the
   [ledger](CONTACT-LEDGER.md) and propose the next task with that evidence.
 
+Public recording is sanitized-evidence only (#98): quotes may include the
+reporter's own words about behavior, versions and environment, but never
+credentials, tokens, customer data, private logs or exploit details
+(strip them before quoting, and say so in the triage reply). Anything
+that looks like a vulnerability follows the
+[security policy](../../../SECURITY.md) private-reporting route instead —
+a public issue may request a contact but must not carry the details, and
+the finding is triaged privately before any public recording.
+
 ## 3. Metrics kept here (updated per report)
 
 | Metric | Value |

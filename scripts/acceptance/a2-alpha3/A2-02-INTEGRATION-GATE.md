@@ -1,6 +1,35 @@
 # A2-02 — first independent authenticated Filament action
 
-**State: NOT RUN.** This is a source-verified execution checklist, **not** a working Laravel application, proof of integration, or new SurfaceRelay contract. Complete A2-01 first. Review baseline: `kefyusuf/surfacerelay` alpha.3 release source `83ebb86984ef99ad397fa18ccaf48dbf5f8150e5` and current published public API.
+**State: HISTORICAL CHECKLIST — read the evidence map first (#98).** The
+text below was authored as a pre-execution checklist ("State: NOT RUN" at
+authoring time) against alpha.3 release source
+`83ebb86984ef99ad397fa18ccaf48dbf5f8150e5` and is preserved verbatim as a
+historical record. Its future-tense wording ("remains A2-08", "Complete
+A2-01 first") describes the plan at authoring time, **not current
+status**. Current status is the compact gate-to-evidence map below;
+no PASS in one evidence cohort promotes any other cohort.
+
+## Gate-to-evidence map (current, compact)
+
+| Cohort / gate | Artifact & host | Evidence record | Status carried forward |
+| --- | --- | --- | --- |
+| Schema validation | `spec/0.1` fixtures via `scripts/validate.py` (local + hosted) | 22 HTMX + 41 WebMCP execution-result fixtures and the action/binding/invocation fixture sets pass canonical validation | **PASS — schema only.** Structure, not runtime authority ([CONFORMANCE.md](../../../CONFORMANCE.md)) |
+| Driver conformance (T-701) | `browser/livewire`, `browser/htmx` targets, fresh subprocesses | 7 applicable executions + 1 runner-owned `NOT_APPLICABLE` in profile `runtime-binding/driver` | **PASS — repo-local driver profile only.** Not W3C/WebMCP certification; target harnesses need their build step first |
+| Registry acceptance, alpha.3 | Clean npm/Packagist installs of `0.1.0-alpha.3` (source `83ebb86…`, mirror `1d20fcc…`) | 45 npm files and 160 Laravel files byte-match; 11 HTTP authorization/race tests; registry Filament consumer 23 HTTP + 7 response-loss controls (Laravel 13.35 / Livewire 4.4.7 / Filament 5.10.0) | **PASS for those bytes/hosts** ([publication record](../../../docs/releases/0.1.0-alpha.3-publication.md)) |
+| Simulated write effects, alpha.3 | Registry installs + Chrome WebMCP connector context `surfacerelay-t911-registry`; simulated local ledger, serial controls | 9 native cases (approval, drift, execution/replay, response loss, stale binding); SQL effects `0 -> 1 -> 2 -> 2` on synthetic orders only | **Bounded simulated PASS.** No real payment/production meaning; exact Chrome build not recorded in the receipt (see [#97 map](https://github.com/kefyusuf/surfacerelay/blob/main/docs/BROWSER-CAPABILITY-EVIDENCE.md)) |
+| A2-01 independent registry gate | Fresh registry-installed consumer | PR #51 gate receipts | **PASS (historical)** |
+| A2-02a / B1 / B2 independently wired read-only consumer | alpha.3 registry installs; hosted Laravel tests + browser-wiring receipts | A2-02a server dispatch 12/12, B1 mounted binding 2/2, B2 descriptor 3/3 and wiring 15/15 | **PASS — read-only only.** Does not advance A2-04–A2-07 |
+| A2-08 native Chrome proof | Chrome `155.0.8059.85`, `--enable-features=WebMCP`, DevTools MCP `1.10.1`; staged `dist/index.js` byte-identical to alpha.3 | `PASS_A2_08_NATIVE_DISCOVERY_INVOCATION_ONLY` locally; `PASS_A2_08_PAGE_WIRING_ONLY` hosted | **PASS — native, read-only, machine-specific** ([evidence](../a2-08-native-chrome/README.md)) |
+| A2-04–A2-07 consequential/write independent acceptance | — | — | **PENDING.** Human confirmation, effect count, replay and response-loss acceptance for the independent consumer are not complete; the simulated alpha.3 write proof does not promote this cohort, and real payment/production boundaries remain explicit |
+| External unassisted adoption | Outreach sent 2026-12-02; cool-off until 2026-12-16 | Consumer reports filed: 0 ([intake](../../../docs/consumers/outreach/REPORT-INTAKE.md)) | **NONE YET.** Only owner-selected consumer feedback or momentum signals advance the roadmap |
+| Production qualification | — | Experimental limits in [STATUS](../../../STATUS.md) | **NONE.** No production/SLA/performance claim |
+
+Consumer-facing summaries that already reflect this separation:
+[when-to-use](../../../docs/consumers/when-to-use.md) (read-only proven
+surface; write path not acceptance-complete) and
+[TASKS.md](../../../TASKS.md). Original proof records are preserved in
+Git/PRs and `docs/reviews/`; this map adds no new tracking system and
+executes no acceptance script.
 
 ## Purpose
 
