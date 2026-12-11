@@ -12,11 +12,7 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-Owner-selected from the 2026-12-06 candidate issues (#96–#99), executed
-sequentially as separate PRs with no merge before owner approval: #96
-audit-boundary qualification, #97 browser capability/evidence mapping,
-#98 acceptance gate-to-evidence map and #99 mirror support routing
-delivered as PRs; the Dependabot alert queue follows.
+[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101), [#102](https://github.com/kefyusuf/surfacerelay/pull/102) merged. This change covers upstream support routing for generated Laravel mirrors ([#103](https://github.com/kefyusuf/surfacerelay/pull/103)). Remaining in sequence: [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
 
 No implementation task was previously selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,
@@ -40,11 +36,14 @@ drift fix (#88), Dependabot wave 2 (#79–#82), #89 (fast-uri) and T-933
 
 ## Next gate
 
-No implementation task selected; the queue is signal-gated — a reply to
-the sent outreach, consumer-feedback reports, the next monthly momentum
-entry or an owner decision. No Dependabot PR is open and no dependency
-alerts remain open: the 7 fixture alerts closed after Dependabot scanned
-#92's patched lock. Of the review note's two parked decisions, the repo
+Beyond the owner-selected #96–#99 sequence above, the queue stays
+signal-gated — a reply to the sent outreach, consumer-feedback reports,
+the next monthly momentum entry or an owner decision. Since the file
+issues were filed (2026-12-06), Dependabot PR #95 (alpha-pilot lock) is
+open and 17 Laravel alerts are open against the example locks (16 in
+`examples/alpha-pilot`, 1 in `examples/alpha-livewire-pilot`); the
+earlier 7 fixture alerts closed after Dependabot scanned #92's patched
+lock. Of the review note's two parked decisions, the repo
 description/topics were applied with owner approval and the npm `latest`
 dist-tag stays at alpha.1; the review backlog holds further parked
 candidates, none selected. The filament-live drift standing item is

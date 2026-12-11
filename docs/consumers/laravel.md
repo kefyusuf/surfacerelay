@@ -157,7 +157,7 @@ printf '%s\n' "$output"
 
 This proves the installed ActionBus can execute the fixture's side-effect-free
 `consumer.health.read@1`, return `{"status":"ok"}`, apply the real output-policy
-stage, and audit exactly once. It uses **fixture-only pass-through handlers** for
+stage, and audit that completed dispatch exactly once. It uses **fixture-only pass-through handlers** for
 input validation, authorization, idempotency, and confirmation. Do not copy
 those handlers into an application or treat the smoke as proof of these controls.
 
@@ -167,3 +167,37 @@ policy stages described in [architecture](../ARCHITECTURE.md) and the
 separate; caller data does not become actor, tenant, selection, or confirmation
 authority. This guide does not add application routes, automatic pipeline wiring,
 or a new security contract.
+
+## Audit boundary: what the finalizer does and does not cover
+
+`ActionPipelineAuditor` is a finalizer, not a dispatch log. Its guarantee is
+deliberately narrow (#96):
+
+| Dispatch ending | Audit-finalizer record | Caller observes |
+| --- | --- | --- |
+| Completed pipeline | Exactly one record, after output policy | The completed outcome |
+| Explicit halt (validation, authorization, confirmation, idempotency, missing trusted context, …) | Exactly one record | The halted outcome with its halt code |
+| Stage exception — including an executor failure after an idempotency claim | **None** | The original exception, unchanged; best-effort `indeterminate` marking may have run, but no success or rollback is claimed |
+| Unknown action identity/version | **None** (resolution precedes the pipeline) | `ActionDefinitionNotFound` |
+| Audit sink unavailable during finalization | Attempted once; the failure replaces the result | The sink exception (e.g. `AuditStoreUnavailable`) — treat the outcome as **unknown**, even when execution already completed |
+
+Responsibilities this boundary leaves with the application:
+
+- **Exceptional attempts.** Log them in your own adapter (around the
+  dispatch call) with the invocation `correlationId` and minimized
+  operational evidence — never caller payloads, credentials, receipts, or
+  raw trusted-context values. The structured audit event likewise stores
+  only the trusted-context *manifest* (requirement + provenance), not values.
+- **Unknown outcomes.** After an executor exception or an audit-sink
+  failure, inspect application state before any retry; never redispatch
+  automatically. With required idempotency, the conservative
+  `in_progress`/`indeterminate` claim blocks automatic re-execution — note
+  that failure to persist the `indeterminate` transition itself is
+  deliberately silent in the execution stage (the primary failure stays
+  authoritative and the claim is never deleted), so watch for claims stuck
+  in `in_progress` operationally instead of expecting an audit record of
+  the transition failure.
+- **Durable evidence.** Whether finalized events are retained, exported, or
+  alerted on is your audit-store adapter's policy; the port only guarantees
+  exactly one `record()` call per normalized outcome and that sink failures
+  are never suppressed into a silent success.

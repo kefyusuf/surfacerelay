@@ -30,6 +30,13 @@ method, or that reject the hint, keep the prior registration behavior. This is
 adapter behavior behind [ADR-0005](../../docs/adr/0005-browser-api-isolation.md);
 the core action contract is unchanged.
 
+Status: this hint exists in source on `main` only (T-931); it is **not** in
+the published alpha.3 package, and its evidence is mocked unit tests — no
+native Chrome 160+ observation is recorded. Which capabilities belong to
+which artifact and host is tracked in the
+[capability/evidence map](../BROWSER-CAPABILITY-EVIDENCE.md); do not infer
+browser support from feature detection.
+
 ## Opt-in native execution results (since 0.1.0-alpha.2)
 
 The default registration contract is unchanged: resolved driver values and
