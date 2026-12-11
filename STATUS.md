@@ -12,7 +12,13 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-No implementation task selected; `main` is current with the full norms
+Owner-selected from the 2026-12-06 candidate issues (#96–#99), executed
+sequentially as separate PRs with no merge before owner approval: #96
+audit-boundary qualification, #97 browser capability/evidence mapping,
+#98 acceptance gate-to-evidence map and #99 mirror support routing
+delivered as PRs; the Dependabot alert queue follows.
+
+No implementation task was previously selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,
 [PRs #67](https://github.com/kefyusuf/surfacerelay/pull/67)–
 [#71](https://github.com/kefyusuf/surfacerelay/pull/71),

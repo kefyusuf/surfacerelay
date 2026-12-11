@@ -1,6 +1,13 @@
 # Review handoff
 
-No open branch. `main` is current after the outreach send, the December
+Open for review: owner-selected issue sequence executed as separate PRs,
+no merges before owner approval — #96 audit-boundary qualification, #97
+browser capability/evidence map, #98 acceptance gate-to-evidence map,
+and #99 mirror support routing (generated README + Composer
+homepage/support canonical upstream; alpha.3 mirror bytes unchanged).
+The Dependabot alert queue (#95 + 17 alerts) follows.
+
+`main` is current after the outreach send, the December
 momentum check, T-931/T-932/T-933 and Dependabot waves 2–3 (2026-12-02);
 no open dependency alerts:
 

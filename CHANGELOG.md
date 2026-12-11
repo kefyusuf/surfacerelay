@@ -50,6 +50,15 @@ the merge PRs.
 
 ### Fixed
 
+- Generated Laravel mirror support routing (#99): the distribution
+  transformation now stamps upstream-canonical Composer `homepage` +
+  `support.issues`/`support.source`, and the generated mirror README
+  labels the tree a generated distribution-only mirror, pins
+  version-matched guidance to the exact source revision, routes public
+  issues upstream, and sends security reports to the current upstream
+  private-advisory route. Upstream generation tooling only (ADR-0013
+  addendum); published alpha.3 mirror bytes/tags/receipts unchanged; no
+  runtime change.
 - Filament notification drift: the confirmation approval integration test now
   registers the Filament support/notifications providers with array stores,
   restoring `assertNotified` under Filament >= 5.10.2's scoped

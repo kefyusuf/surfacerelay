@@ -73,6 +73,12 @@ class PublicationPreviewTest(unittest.TestCase):
         self.assertNotIn("devDependencies", npm)
         self.assertNotIn("version", composer, "VCS versions must come from approved future tags")
         self.assertNotIn("require-dev", composer)
+        # #99: mirror support routing is upstream-canonical, identity intact.
+        self.assertEqual(composer["name"], "surfacerelay/laravel")
+        self.assertEqual(composer["homepage"], "https://github.com/kefyusuf/surfacerelay")
+        self.assertEqual(composer["support"], {
+            "issues": "https://github.com/kefyusuf/surfacerelay/issues",
+            "source": "https://github.com/kefyusuf/surfacerelay"})
         self.assertEqual(result["publication"]["decision"], "NO-GO")
         self.assertIn("composer-channel-undecided", result["publication"]["blockers"])
         self.assertIn("publication-not-authorized", result["publication"]["blockers"])
