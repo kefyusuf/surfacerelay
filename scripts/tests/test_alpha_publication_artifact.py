@@ -96,6 +96,18 @@ class AlphaPublicationArtifactTest(unittest.TestCase):
         self.assertNotIn("version", laravel)
         self.assertNotIn("scripts", laravel)
         self.assertNotIn("devDependencies", npm)
+        # #99: canonical upstream support routing on the generated mirror.
+        self.assertEqual(laravel["homepage"], "https://github.com/kefyusuf/surfacerelay")
+        self.assertEqual(laravel["support"], {
+            "issues": "https://github.com/kefyusuf/surfacerelay/issues",
+            "source": "https://github.com/kefyusuf/surfacerelay"})
+        laravel_readme = (self.root / "final/laravel/README.md").read_text()
+        for text in ("generated, distribution-only mirror", "not a development workspace",
+                     "do not file them in this mirror", "security/advisories",
+                     f"https://github.com/kefyusuf/surfacerelay/blob/{REVISION}/docs/consumers/laravel.md"):
+            self.assertIn(text, laravel_readme)
+        self.assertNotIn("distribution-only mirror",
+                         (self.root / "final/browser-runtime/README.md").read_text())
         for kind in ("laravel", "browser-runtime"):
             text = (self.root / "final" / kind / "README.md").read_text()
             self.assertIn("Experimental", text)
