@@ -30,3 +30,17 @@ consistent with the approved two-package alpha source.
   in [the release receipt](../reviews/alpha-0.1.0-alpha.1-publication.json).
 - T-903/T-904 gates are complete for this owner-authorized experimental alpha;
   future releases require fresh verification.
+
+## Addendum (2026-12-11, #99) — mirror support routing
+
+Evaluated Composer discovery metadata for the generated mirror: the
+distribution transformation now stamps `homepage` and
+`support.issues`/`support.source` pointing at the upstream monorepo, and
+the generated README labels the tree a generated distribution-only
+mirror, links version-matched integration guidance pinned to the exact
+source revision, routes public issues upstream, and sends security
+reports to the current upstream private-advisory route (never to public
+mirror issues). Package identity, constraints, autoload/provider
+semantics and VCS tag behavior are unchanged. This applies only through
+upstream generation tooling at the next separately authorized release;
+published alpha.3 mirror bytes, tags and receipts are unchanged.

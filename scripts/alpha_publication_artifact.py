@@ -147,6 +147,23 @@ def verify_public_browser_install(*, consumer_root: Path, version: str, revision
 
 
 def _readme(kind: str, version: str, revision: str) -> bytes:
+    # The Laravel tree is a generated distribution mirror (ADR-0013), not a
+    # second development workspace (#99). Its landing text must route
+    # consumers to the canonical upstream intake instead of implying this
+    # repository accepts issues, pull requests, or security reports.
+    mirror = (
+        "Distribution mirror: surfacerelay-laravel is a generated, distribution-only mirror of the "
+        "Laravel package. It is not a development workspace and receives no independent fixes; "
+        "the upstream monorepo is the development authority.\n"
+        "Upstream repository: https://github.com/kefyusuf/surfacerelay\n"
+        "Version-matched integration guidance for this release: "
+        f"https://github.com/kefyusuf/surfacerelay/blob/{revision}/docs/consumers/laravel.md\n"
+        "Public issues and pull requests: https://github.com/kefyusuf/surfacerelay/issues — please do not file them in this mirror.\n"
+        "Security reports: use the upstream private advisory route at "
+        "https://github.com/kefyusuf/surfacerelay/security/advisories (current upstream SECURITY.md governs; "
+        "never post sensitive details in public issues in either repository).\n"
+        if kind == "laravel" else ""
+    )
     integration = (
         "Opt-in Filament integration uses FilamentBrowserDriver, FilamentSelectionCoordinator and "
         "GlobalFilamentSelectionRuntime from the package root. Helpers for a component must use the same coordinator "
@@ -162,7 +179,7 @@ def _readme(kind: str, version: str, revision: str) -> bytes:
             "This alpha release contains only surfacerelay/laravel and @surfacerelay/browser-runtime.\n"
             "APIs may change. No production-security guarantee, support SLA or general native WebMCP certification is provided.\n"
             "Server authorization, tenant context, confirmation, idempotency and output policy remain authoritative.\n"
-            + integration +
+            + mirror + integration +
             "See https://github.com/kefyusuf/surfacerelay for integration, security and migration guidance.\n"
             "Licensed under Apache-2.0; see LICENSE.\n").encode("utf-8")
 

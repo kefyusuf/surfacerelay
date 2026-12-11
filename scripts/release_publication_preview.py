@@ -74,6 +74,16 @@ def create_publication_preview(*, candidate_root: Path, preview_root: Path, vers
             metadata.pop("require-dev", None)
             metadata.pop("autoload-dev", None)
             metadata.pop("scripts", None)
+            # Canonical support routing for the generated distribution
+            # mirror (#99, ADR-0013): homepage/support point upstream so
+            # Packagist consumers land on the development authority, never
+            # on mirror-local intake. Identity, constraints, autoload and
+            # provider semantics are unchanged.
+            metadata["homepage"] = "https://github.com/kefyusuf/surfacerelay"
+            metadata["support"] = {
+                "issues": "https://github.com/kefyusuf/surfacerelay/issues",
+                "source": "https://github.com/kefyusuf/surfacerelay",
+            }
         else:
             metadata["private"] = False
             metadata.pop("scripts", None)
