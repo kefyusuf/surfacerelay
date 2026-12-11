@@ -41,6 +41,12 @@ the merge PRs.
 - PHPStan static analysis for `packages/laravel` (`phpstan.neon`, level 5
   with a committed 23-entry baseline of deliberate fail-closed runtime
   guards); a new CI job fails on any finding outside the baseline. T-924.
+- Browser capability/evidence map (#97, `docs/BROWSER-CAPABILITY-EVIDENCE.md`):
+  per-artifact (alpha.3 vs main/unreleased) and per-native-host evidence
+  labels — native receipt, registry acceptance, hosted wiring, mocked
+  unit, missing — including the recorded gap that the unreleased Chrome
+  160+ `waitForToolsUntil` hint has mocked evidence only. No behavior,
+  contract or release change.
 - Opt-in Chrome 160 tool-readiness hint: `WebMcpRegistrationLifecycle`
   calls `document.modelContext.waitForToolsUntil()` when the browser
   exposes it, so agents do not observe a partially registered tool
