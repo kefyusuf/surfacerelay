@@ -44,6 +44,13 @@ An archive content manifest records sorted file paths, sizes and SHA-256 hashes;
 artifact evidence records identity and archive SHA-256. These are evidence for a
 particular build, not a promise of byte-identical ZIP/tarball output across hosts.
 
+Browser capabilities follow the same rule: the
+[capability/evidence map](BROWSER-CAPABILITY-EVIDENCE.md) records, per published
+artifact and per exact native host, which browser behaviors have native
+receipts and which are mocked-only or missing (notably the unreleased
+Chrome 160+ `waitForToolsUntil` hint). Evidence never transfers between
+artifacts or hosts.
+
 ## Proposed future 0.x policy
 
 **Proposed — not an approved publication or support commitment.** Before any
