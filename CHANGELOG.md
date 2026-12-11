@@ -82,6 +82,12 @@ the merge PRs.
   private-advisory route. Upstream generation tooling only (ADR-0013
   addendum); published alpha.3 mirror bytes/tags/receipts unchanged; no
   runtime change.
+- Example composer locks refreshed to patched dependencies (alerts
+  #20–#36): `examples/alpha-pilot` and `examples/alpha-livewire-pilot`
+  updated within their existing constraints (Laravel 13.46.0); both
+  locks now pass `composer audit` with no advisories. This supersedes
+  Dependabot PR #95, whose 13.44.1 target predates the newest Laravel
+  advisories. Lock-only; manifests unchanged.
 - Filament notification drift: the confirmation approval integration test now
   registers the Filament support/notifications providers with array stores,
   restoring `assertNotified` under Filament >= 5.10.2's scoped

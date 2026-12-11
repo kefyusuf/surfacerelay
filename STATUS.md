@@ -12,7 +12,7 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101), [#102](https://github.com/kefyusuf/surfacerelay/pull/102) merged. This change covers upstream support routing for generated Laravel mirrors ([#103](https://github.com/kefyusuf/surfacerelay/pull/103)). Remaining in sequence: [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
+[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101), [#102](https://github.com/kefyusuf/surfacerelay/pull/102), [#103](https://github.com/kefyusuf/surfacerelay/pull/103) merged. This change covers the lock-only refresh for both Laravel examples ([#104](https://github.com/kefyusuf/surfacerelay/pull/104)).
 
 No implementation task was previously selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,
@@ -38,12 +38,9 @@ drift fix (#88), Dependabot wave 2 (#79–#82), #89 (fast-uri) and T-933
 
 Beyond the owner-selected #96–#99 sequence above, the queue stays
 signal-gated — a reply to the sent outreach, consumer-feedback reports,
-the next monthly momentum entry or an owner decision. Since the file
-issues were filed (2026-12-06), Dependabot PR #95 (alpha-pilot lock) is
-open and 17 Laravel alerts are open against the example locks (16 in
-`examples/alpha-pilot`, 1 in `examples/alpha-livewire-pilot`); the
-earlier 7 fixture alerts closed after Dependabot scanned #92's patched
-lock. Of the review note's two parked decisions, the repo
+the next monthly momentum entry or an owner decision. Both example locks now target Laravel 13.46.0 within their existing
+constraints. Dependabot alert closure is established only by the scan
+of the merged locks; #95 is superseded by this refresh. Of the review note's two parked decisions, the repo
 description/topics were applied with owner approval and the npm `latest`
 dist-tag stays at alpha.1; the review backlog holds further parked
 candidates, none selected. The filament-live drift standing item is
