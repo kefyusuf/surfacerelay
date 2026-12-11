@@ -109,6 +109,8 @@ resolve action
 
 Discovery happens before this pipeline and uses a separate permission decision. A discovered action is not pre-authorized for every input/resource.
 
+The audit step is a finalizer for normalized outcomes only: a completed pipeline and an explicit halt each produce exactly one finalized audit record, after the final outcome is known (#96). A dispatch that ends exceptionally (resolution failure, any stage throwing, invariant violation) propagates the primary exception with no finalizer record and no claimed rollback; exceptional-attempt evidence is the consuming application's responsibility, correlated by the invocation correlation id. An audit-sink failure during finalization propagates in place of the outcome, leaving an unknown outcome to inspect before retry. See the [audit boundary](consumers/laravel.md#audit-boundary-what-the-finalizer-does-and-does-not-cover).
+
 ## 5. Surface Projection
 
 Projection maps core semantics to a delivery surface.
