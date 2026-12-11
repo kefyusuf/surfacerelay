@@ -12,10 +12,7 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-Owner-selected from the 2026-12-06 candidate issues (#96–#99), executed
-sequentially as separate PRs with no merge before owner approval: #96
-audit-boundary qualification and #97 browser capability/evidence mapping
-delivered as PRs; #98–#99 and the Dependabot alert queue follow in order.
+[#100](https://github.com/kefyusuf/surfacerelay/pull/100) merged. This change covers browser capability and native evidence mapping ([#101](https://github.com/kefyusuf/surfacerelay/pull/101)). Remaining in sequence: [#102](https://github.com/kefyusuf/surfacerelay/pull/102), [#103](https://github.com/kefyusuf/surfacerelay/pull/103), [#104](https://github.com/kefyusuf/surfacerelay/pull/104).
 
 No implementation task was previously selected; `main` is current with the full norms
 backlog delivered (T-923…T-929,

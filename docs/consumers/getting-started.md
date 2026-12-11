@@ -199,7 +199,11 @@ the provider hook lives in
   exact tenant on every call.
 - Unknown or unsupported surfaces fail closed: no `document.modelContext`, no
   tool.
-- Every dispatch is audited server-side.
+- Every dispatch that reaches a normalized outcome (completed or halted)
+  is audited server-side exactly once. Dispatches ending in an application
+  exception are not audit-finalized — log them in your adapter with the
+  correlation id, and treat the outcome as unknown. See the
+  [audit boundary](laravel.md#audit-boundary-what-the-finalizer-does-and-does-not-cover).
 
 ## After the quickstart
 

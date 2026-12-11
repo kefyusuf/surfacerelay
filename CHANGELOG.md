@@ -56,6 +56,15 @@ the merge PRs.
 
 ### Fixed
 
+- Audit-finalizer claims narrowed to the implemented boundary (#96): only
+  dispatches reaching a normalized completed/halted outcome are finalized
+  exactly once; exceptional dispatches propagate the primary failure with
+  no finalizer record, and audit-sink failures propagate instead of the
+  outcome (unknown outcome, no automatic redispatch). Consumer guides and
+  the architecture pipeline note now state this boundary and the
+  application-owned evidence responsibility; three synthetic negative
+  tests lock it. Documentation and tests only; no runtime or contract
+  change. PR #100.
 - Filament notification drift: the confirmation approval integration test now
   registers the Filament support/notifications providers with array stores,
   restoring `assertNotified` under Filament >= 5.10.2's scoped
