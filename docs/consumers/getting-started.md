@@ -29,7 +29,7 @@ action's meaning depends on live application surface state.
 
 | Requirement | Quick check |
 | --- | --- |
-| PHP 8.4 + Composer 2 | `php -v`, `composer -V` |
+| PHP 8.4 or 8.5 + Composer 2 | `php -v`, `composer -V` |
 | Node 22+ and npm | `node -v` |
 | A Laravel 13 app with a Filament 5 admin panel and login | you will add the code to **your own** app |
 | Chrome 150+ with WebMCP available (for the browser check) | enable `chrome://flags/#enable-webmcp-testing`, or launch Chrome with `--enable-features=WebMCP` |
