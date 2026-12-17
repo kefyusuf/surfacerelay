@@ -1,8 +1,8 @@
 # Getting started: expose one read-only action to agents
 
 > **Experimental project. Not an official W3C, WebMCP, MCP, Laravel, or browser-vendor project.**
-> This guide describes implemented behavior only; every code block below is
-> proven verbatim on a fresh registry consumer by a guarded CI job
+> The marked application files and installation snippets are the inputs
+> to the fresh registry-consumer CI job
 > ([`examples/minimal-quickstart`](../../examples/minimal-quickstart/)).
 
 This quickstart gives a Laravel + Filament application the smallest complete
@@ -10,7 +10,8 @@ SurfaceRelay path: **one read-only action** that an agent can discover and
 invoke through WebMCP while the application keeps every security decision
 server-side. The consumer code is intentionally small — one action class, one
 explicitly exposed page method, one self-guarding browser module — and it is
-the exact code the CI job installs and runs.
+the exact code the CI job installs and runs. Use a disposable local app and
+synthetic orders for the walkthrough.
 
 You will NOT find write paths, confirmation receipts, idempotency keys, output
 redaction or multi-tenancy plumbing here. Those are real requirements for real
@@ -32,6 +33,17 @@ action's meaning depends on live application surface state.
 | A Laravel 13 app with a Filament 5 admin panel and login | you will add the code to **your own** app |
 | Chrome 150+ with WebMCP available (for the browser check) | enable `chrome://flags/#enable-webmcp-testing`, or launch Chrome with `--enable-features=WebMCP` |
 
+For the same clean starting point as CI, create the app from scratch:
+
+```sh
+composer create-project laravel/laravel quickstart '^13.0'
+cd quickstart
+composer require 'filament/filament:^5.0'
+php artisan filament:install --panels --no-interaction
+```
+
+Then, from the app root, install the published packages:
+
 - `composer require surfacerelay/laravel:0.1.0-alpha.3`
 - `npm install --save-exact @surfacerelay/browser-runtime@0.1.0-alpha.3`
 - Install the exact alpha versions; alpha releases make no compatibility promises.
@@ -50,47 +62,208 @@ checklist: log in, open `/admin/quickstart-orders`, and check
 (Docker's port forwarder not binding published ports) instead of leaving you
 with a silent timeout.
 
-## Step 1 — define one read-only action
+## 1. Define one read-only action
 
-An `ActionDefinition` is protocol-neutral: no URLs, no component IDs, no WebMCP
-fields. It states *what* the application can do, its risk, and what trusted
-context it requires.
+The action describes the operation without browser-specific fields. Its
+dispatcher uses the application Gate to authorize the order against trusted
+server-side context. The demo resolver is single-tenant; do not reuse it in
+a multi-tenant application.
 
+### `app/Actions/InspectOrder.php`
+
+<!-- quickstart:app/Actions/InspectOrder.php -->
 ```php
-// app/Actions/InspectOrder.php (excerpt — full file in the example)
-public static function definition(): ActionDefinition
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions;
+
+use Filament\Resources\Pages\Page;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Validation\Factory as ValidatorFactory;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use SurfaceRelay\Laravel\Audit\AuditEventFactory;
+use SurfaceRelay\Laravel\Audit\DatabaseAuditEventStore;
+use SurfaceRelay\Laravel\Audit\StructuredActionPipelineAuditor;
+use SurfaceRelay\Laravel\Audit\SystemAuditClock;
+use SurfaceRelay\Laravel\Auth\LaravelAuthenticatedActorResolver;
+use SurfaceRelay\Laravel\Authorization\InMemoryActionAuthorizationRules;
+use SurfaceRelay\Laravel\Authorization\LaravelAuthorizationRule;
+use SurfaceRelay\Laravel\Authorization\LaravelGateActionAuthorizer;
+use SurfaceRelay\Laravel\Confirmation\CacheConfirmationStore;
+use SurfaceRelay\Laravel\Confirmation\ConfirmationScopeHasher;
+use SurfaceRelay\Laravel\Confirmation\ConfirmationService;
+use SurfaceRelay\Laravel\Confirmation\ConfirmationStage;
+use SurfaceRelay\Laravel\Confirmation\RandomConfirmationTokenGenerator;
+use SurfaceRelay\Laravel\Confirmation\SystemConfirmationClock;
+use SurfaceRelay\Laravel\Contracts\ActionExecutor;
+use SurfaceRelay\Laravel\Definition\ActionDefinition;
+use SurfaceRelay\Laravel\Enums\ActionEffect;
+use SurfaceRelay\Laravel\Enums\ActionRisk;
+use SurfaceRelay\Laravel\Enums\ActionScope;
+use SurfaceRelay\Laravel\Enums\ContextRequirement;
+use SurfaceRelay\Laravel\Enums\IdempotencyPolicy;
+use SurfaceRelay\Laravel\Enums\OutputContentTrust;
+use SurfaceRelay\Laravel\Enums\OutputSensitivity;
+use SurfaceRelay\Laravel\Filament\Invocation\FilamentActionGateway;
+use SurfaceRelay\Laravel\Idempotency\DatabaseIdempotencyStore;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyClock;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyIntentHasher;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyKeyHasher;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyKeyValidator;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyReplayCodec;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyService;
+use SurfaceRelay\Laravel\Idempotency\IdempotencyStage;
+use SurfaceRelay\Laravel\OutputPolicy\OutputPolicyStage;
+use SurfaceRelay\Laravel\Registry\InMemoryActionRegistry;
+use SurfaceRelay\Laravel\Runtime\Context\TrustedContextComposer;
+use SurfaceRelay\Laravel\Runtime\InvocationContext;
+use SurfaceRelay\Laravel\Runtime\Pipeline\ActionBus;
+use SurfaceRelay\Laravel\Runtime\Pipeline\ActionExecutionStage;
+use SurfaceRelay\Laravel\Runtime\Pipeline\ActionPipelineOutcome;
+use SurfaceRelay\Laravel\Runtime\Pipeline\AuthorizationStage;
+use App\Support\FixedTenantResolver;
+use SurfaceRelay\Laravel\Validation\InMemoryActionValidationRules;
+use SurfaceRelay\Laravel\Validation\LaravelInputValidationStage;
+
+/**
+ * Quickstart step 1: one read-only Action Definition plus its executor.
+ * Caller input is untrusted; the tenant comes from the trusted resolver and
+ * the Gate re-checks the order inside that tenant on every dispatch.
+ */
+final class InspectOrder
 {
-    return new ActionDefinition(
-        id: 'quickstart.orders.inspect',
-        version: 1,
-        title: 'Inspect order',
-        description: 'Read the status of one order belonging to the tenant.',
-        inputSchema: [
-            'type' => 'object',
-            'properties' => ['order_id' => ['type' => 'integer', 'minimum' => 1]],
-            'required' => ['order_id'],
-            'additionalProperties' => false,
-        ],
-        scope: ActionScope::PageScoped,
-        effect: ActionEffect::Read,
-        risk: ActionRisk::Low,
-        idempotency: IdempotencyPolicy::None,
-        outputSensitivity: OutputSensitivity::Normal,
-        outputContentTrust: OutputContentTrust::TrustedApplicationData,
-        contextRequirements: [ContextRequirement::AuthenticatedActor, ContextRequirement::Tenant],
-    );
+    public static function definition(): ActionDefinition
+    {
+        return new ActionDefinition(
+            id: 'quickstart.orders.inspect',
+            version: 1,
+            title: 'Inspect order',
+            description: 'Read the status of one order belonging to the tenant.',
+            inputSchema: [
+                'type' => 'object',
+                'properties' => ['order_id' => ['type' => 'integer', 'minimum' => 1]],
+                'required' => ['order_id'],
+                'additionalProperties' => false,
+            ],
+            scope: ActionScope::PageScoped,
+            effect: ActionEffect::Read,
+            risk: ActionRisk::Low,
+            idempotency: IdempotencyPolicy::None,
+            outputSensitivity: OutputSensitivity::Normal,
+            outputContentTrust: OutputContentTrust::TrustedApplicationData,
+            contextRequirements: [ContextRequirement::AuthenticatedActor, ContextRequirement::Tenant],
+        );
+    }
+
+    public function dispatch(Page $page, array $untrustedInput): ActionPipelineOutcome
+    {
+        $definition = self::definition();
+
+        $registry = new InMemoryActionRegistry();
+        $registry->register($definition);
+
+        $validation = new InMemoryActionValidationRules();
+        $validation->register($definition, ['order_id' => ['required', 'integer', 'min:1']]);
+
+        $authorization = new InMemoryActionAuthorizationRules();
+        $authorization->register($definition, new LaravelAuthorizationRule(
+            ability: 'view-quickstart-order',
+            arguments: static fn (array $input, InvocationContext $context): array => [
+                $context->require(ContextRequirement::Tenant)->value,
+                (int) $input['order_id'],
+            ],
+        ));
+
+        $idempotency = new IdempotencyService(
+            new DatabaseIdempotencyStore(DB::connection()),
+            new class implements IdempotencyClock {
+                public function now(): int { return time(); }
+            },
+            new IdempotencyReplayCodec(),
+        );
+
+        $bus = new ActionBus(
+            $registry,
+            new StructuredActionPipelineAuditor(
+                new AuditEventFactory(new SystemAuditClock()),
+                new DatabaseAuditEventStore(DB::connection()),
+            ),
+            [
+                new LaravelInputValidationStage(app(ValidatorFactory::class), $validation),
+                new AuthorizationStage(new LaravelGateActionAuthorizer(app(Gate::class), $authorization)),
+                new IdempotencyStage(new IdempotencyKeyValidator(), new IdempotencyKeyHasher(), new IdempotencyIntentHasher(), $idempotency),
+                new ConfirmationStage(
+                    new ConfirmationService(
+                        new CacheConfirmationStore(Cache::store('file')->getStore()),
+                        new SystemConfirmationClock(),
+                        new RandomConfirmationTokenGenerator(),
+                    ),
+                    new ConfirmationScopeHasher(),
+                ),
+                new ActionExecutionStage(
+                    new class implements ActionExecutor {
+                        public function execute(ActionDefinition $definition, array $input, InvocationContext $context): mixed
+                        {
+                            $tenant = $context->require(ContextRequirement::Tenant)->value;
+                            // Never query an order by caller-supplied ID outside the tenant.
+                            $row = DB::table('quickstart_orders')
+                                ->where('id', $input['order_id'])
+                                ->where('tenant_id', $tenant)
+                                ->first(['id', 'status']);
+                            if ($row === null) {
+                                throw new \LogicException('Quickstart order disappeared after authorization.');
+                            }
+                            return ['orderId' => (int) $row->id, 'status' => $row->status];
+                        }
+                    },
+                    $idempotency,
+                ),
+                new OutputPolicyStage(),
+            ],
+        );
+
+        return (new FilamentActionGateway(
+            $bus,
+            new TrustedContextComposer(
+                new LaravelAuthenticatedActorResolver(app(AuthFactory::class), 'web'),
+                new FixedTenantResolver(),
+            ),
+        ))->dispatch(
+            page: $page,
+            actionId: $definition->id,
+            actionVersion: $definition->version,
+            input: $untrustedInput,
+            surface: 'filament',
+            correlationId: bin2hex(random_bytes(16)),
+        );
+    }
 }
 ```
 
-The same class dispatches the action through the trusted pipeline — input
-validation, Gate authorization, idempotency, confirmation, execution, output
-policy, audit — via `FilamentActionGateway`. The caller's input is untrusted:
-the tenant comes from a server-side resolver and the Gate re-checks the order
-inside that tenant on every dispatch.
+### `app/Support/FixedTenantResolver.php`
 
+<!-- quickstart:app/Support/FixedTenantResolver.php -->
 ```php
-// Trusted context: a single-tenant demo uses a server-side constant.
-// Guests fail closed; multi-tenant apps derive this from their own model.
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Auth;
+use SurfaceRelay\Laravel\Contracts\TenantResolver;
+use SurfaceRelay\Laravel\Runtime\Context\ContextProvenance;
+use SurfaceRelay\Laravel\Runtime\Context\ResolvedTrustedValue;
+
+/**
+ * Quickstart step 1 (trusted context): this demo app is single-tenant, so the
+ * tenant is a server-side constant — never caller input. Guests fail closed.
+ * Multi-tenant apps derive this from their own membership model instead.
+ */
 final class FixedTenantResolver implements TenantResolver
 {
     public const TENANT = 'quickstart-tenant';
@@ -110,68 +283,376 @@ final class FixedTenantResolver implements TenantResolver
 }
 ```
 
-Full file: [`app/Actions/InspectOrder.php`](../../examples/minimal-quickstart/app/Actions/InspectOrder.php)
-and [`app/Support/FixedTenantResolver.php`](../../examples/minimal-quickstart/app/Support/FixedTenantResolver.php).
+## 2. Create the demo table and Filament page
 
-## Step 2 — expose it on one Filament page
+Create these four files in the example application. Run the migration only
+against the disposable demo database.
 
-Exposure is explicit: the `#[ExposeAction]` attribute on one page method is
-metadata only — it issues no authority and registers no tool by itself. The
-page also issues the *browser descriptor* (the canonical definition plus the
-server-issued component binding) as `#[Locked]` state.
+### `database/migrations/2026_10_27_000000_create_quickstart_orders.php`
 
+<!-- quickstart:database/migrations/2026_10_27_000000_create_quickstart_orders.php -->
 ```php
-// app/Filament/Resources/QuickstartOrders/Pages/ListQuickstartOrders.php (excerpt)
-#[Locked]
-public ?array $surfacerelayDescriptor = null;
+<?php
 
-#[ExposeAction('quickstart.orders.inspect', 1)]
-public function inspectOrder(int $order_id): void
-{
-    $outcome = app(InspectOrder::class)->dispatch($this, ['order_id' => $order_id]);
-    $this->inspectionStatus = $outcome->completed ? 'ok' : 'denied';
-    $this->inspected = $outcome->completed ? $outcome->state->output : null;
-}
+declare(strict_types=1);
 
-public function render(): View
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('quickstart_orders', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('tenant_id');
+            $table->string('status');
+            $table->index('tenant_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('quickstart_orders');
+    }
+};
+```
+
+### `app/Models/QuickstartOrder.php`
+
+<!-- quickstart:app/Models/QuickstartOrder.php -->
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+final class QuickstartOrder extends Model
 {
-    $this->issueBrowserDescriptor();
-    return parent::render();
+    protected $table = 'quickstart_orders';
 }
 ```
 
-`issueBrowserDescriptor()` pairs the canonical definition with the exact
-`LivewireBindingProducer` binding for the mounted component — public discovery
-metadata, never an authorization capability. Full file:
-[`ListQuickstartOrders.php`](../../examples/minimal-quickstart/app/Filament/Resources/QuickstartOrders/Pages/ListQuickstartOrders.php).
+### `app/Filament/Resources/QuickstartOrders/QuickstartOrderResource.php`
 
-## Step 3 — wire the browser
+<!-- quickstart:app/Filament/Resources/QuickstartOrders/QuickstartOrderResource.php -->
+```php
+<?php
 
-One service-provider render hook serves the published runtime bytes and the
-registration module on panel pages; the module self-guards and registers
-nothing on unsupported surfaces or pages without a descriptor.
+declare(strict_types=1);
 
+namespace App\Filament\Resources\QuickstartOrders;
+
+use App\Filament\Resources\QuickstartOrders\Pages\ListQuickstartOrders;
+use Filament\Resources\Resource;
+
+final class QuickstartOrderResource extends Resource
+{
+    protected static ?string $model = \App\Models\QuickstartOrder::class;
+
+    protected static ?string $slug = 'quickstart-orders';
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListQuickstartOrders::route('/'),
+        ];
+    }
+}
+```
+
+### `app/Filament/Resources/QuickstartOrders/Pages/ListQuickstartOrders.php`
+
+<!-- quickstart:app/Filament/Resources/QuickstartOrders/Pages/ListQuickstartOrders.php -->
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Resources\QuickstartOrders\Pages;
+
+use App\Actions\InspectOrder;
+use App\Filament\Resources\QuickstartOrders\QuickstartOrderResource;
+use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
+use SurfaceRelay\Laravel\Binding\RandomBindingIdGenerator;
+use SurfaceRelay\Laravel\Enums\ContextRequirement;
+use SurfaceRelay\Laravel\Livewire\Attributes\ExposeAction;
+use SurfaceRelay\Laravel\Livewire\Binding\LivewireBindingProducer;
+use SurfaceRelay\Laravel\Livewire\Exposure\LivewireActionExposureReader;
+use SurfaceRelay\Laravel\Livewire\Identity\MethodLivewireComponentIdentityResolver;
+use SurfaceRelay\Laravel\Registry\InMemoryActionRegistry;
+
+/**
+ * Quickstart step 2: the explicitly exposed page method plus the server-issued
+ * browser descriptor. The descriptor is public discovery metadata — never an
+ * authorization capability; every dispatch re-checks actor, tenant and record
+ * server-side.
+ */
+final class ListQuickstartOrders extends ListRecords
+{
+    protected static string $resource = QuickstartOrderResource::class;
+
+    #[Locked]
+    public string $inspectionStatus = 'idle';
+
+    #[Locked]
+    public ?array $inspected = null;
+
+    /** Server-issued descriptor document; Locked because the browser must not mutate it. */
+    #[Locked]
+    public ?array $surfacerelayDescriptor = null;
+
+    #[ExposeAction('quickstart.orders.inspect', 1)]
+    public function inspectOrder(int $order_id): void
+    {
+        $outcome = app(InspectOrder::class)->dispatch($this, ['order_id' => $order_id]);
+        $this->inspectionStatus = $outcome->completed ? 'ok' : 'denied';
+        $this->inspected = $outcome->completed ? $outcome->state->output : null;
+    }
+
+    public function render(): View
+    {
+        $this->issueBrowserDescriptor();
+
+        return parent::render();
+    }
+
+    private function issueBrowserDescriptor(): void
+    {
+        if ($this->surfacerelayDescriptor !== null) {
+            return;
+        }
+
+        $definition = InspectOrder::definition();
+        $registry = new InMemoryActionRegistry();
+        $registry->register($definition);
+
+        $bindings = (new LivewireBindingProducer(
+            new LivewireActionExposureReader($registry),
+            new MethodLivewireComponentIdentityResolver(),
+            new RandomBindingIdGenerator(),
+        ))->forComponent($this);
+
+        $binding = $bindings[0] ?? null;
+        if ($binding === null) {
+            return;
+        }
+
+        $this->surfacerelayDescriptor = [
+            'definition' => [
+                'id' => $definition->id,
+                'version' => $definition->version,
+                'title' => $definition->title,
+                'description' => $definition->description,
+                'inputSchema' => $definition->inputSchema,
+                'outputSchema' => $definition->outputSchema,
+                'scope' => $definition->scope->value,
+                'effect' => $definition->effect->value,
+                'risk' => $definition->risk->value,
+                'idempotency' => $definition->idempotency->value,
+                'outputSensitivity' => $definition->outputSensitivity->value,
+                'outputContentTrust' => $definition->outputContentTrust->value,
+                'contextRequirements' => array_map(
+                    static fn (ContextRequirement $requirement): string => $requirement->value,
+                    $definition->contextRequirements,
+                ),
+            ],
+            'binding' => $binding->toArray(),
+        ];
+    }
+}
+```
+
+## 3. Wire the browser and register the provider
+
+The provider installs the application Gate and exposes the browser module on
+panel pages. The module registers nothing without a server-issued descriptor
+and a supported WebMCP surface.
+
+### `app/Providers/QuickstartProvider.php`
+
+<!-- quickstart:app/Providers/QuickstartProvider.php -->
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Models\User;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Quickstep provider: explicit invocation authorization plus the page wiring
+ * (one import map to the published runtime bytes and the registration module).
+ * The module self-guards: it registers nothing on surfaces without
+ * document.modelContext or pages without a server-issued descriptor.
+ */
+final class QuickstartProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        Gate::define('view-quickstart-order', static function (User $actor, string $tenant, int $orderId): bool {
+            return $tenant === \App\Support\FixedTenantResolver::TENANT
+                && DB::table('quickstart_orders')
+                    ->where('id', $orderId)
+                    ->where('tenant_id', $tenant)
+                    ->exists();
+        });
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            static function (): string {
+                return sprintf(
+                    <<<'HTML'
+                    <script type="importmap">{"imports":{"@surfacerelay/browser-runtime":"%1$s"}}</script>
+                    <script type="module" src="%2$s"></script>
+                    HTML,
+                    asset('js/browser-runtime/index.js'),
+                    asset('js/quickstart-register.mjs'),
+                );
+            },
+        );
+    }
+}
+```
+
+### `public/js/quickstart-register.mjs`
+
+<!-- quickstart:public/js/quickstart-register.mjs -->
 ```js
-// public/js/quickstart-register.mjs (core of the module)
-const descriptor = descriptorFromMountedComponents();   // reads the Locked descriptor
-if (!descriptor) return;
-const modelContext = resolveDocumentModelContext(document);
-if (modelContext === null) return;                      // unsupported surface: fail closed
+/**
+ * Quickstart step 3 (app-owned browser glue): register the server-issued
+ * descriptor on a supported WebMCP surface. Self-guarding — no
+ * document.modelContext, no registration. Discovery carries no authority.
+ */
+import {
+  DriverRegistry,
+  GlobalLivewireBrowserRuntime,
+  LivewireBrowserDriver,
+  WebMcpRegistrationLifecycle,
+  resolveDocumentModelContext,
+} from '@surfacerelay/browser-runtime';
 
-const drivers = new DriverRegistry();
-drivers.register('livewire', new LivewireBrowserDriver(new GlobalLivewireBrowserRuntime()));
+let lease = null;
 
-const lifecycle = new WebMcpRegistrationLifecycle(modelContext, drivers, { resultMode: 'envelope' });
-lease = await lifecycle.register([{ definition: descriptor.definition, binding: descriptor.binding }]);
+// Small diagnostic surface for tests and the browser console; never authority.
+window.__quickstartRegistration = { registered: false, reason: 'module_loaded' };
+
+function descriptorFromMountedComponents() {
+  if (!window.Livewire || typeof window.Livewire.all !== 'function') return null;
+  for (const component of window.Livewire.all()) {
+    const wire = component?.$wire;
+    if (!wire || typeof wire.get !== 'function') continue;
+    let descriptor = null;
+    try {
+      descriptor = wire.get('surfacerelayDescriptor');
+    } catch {
+      continue;
+    }
+    if (descriptor && descriptor.definition && descriptor.binding) return descriptor;
+  }
+  return null;
+}
+
+async function register() {
+  if (lease) return;
+  const descriptor = descriptorFromMountedComponents();
+  if (!descriptor) return;
+  if (descriptor.definition.id !== descriptor.binding.action?.id
+    || descriptor.definition.version !== descriptor.binding.action?.version) {
+    window.__quickstartRegistration = { registered: false, reason: 'identity_mismatch' };
+    return;
+  }
+  const modelContext = resolveDocumentModelContext(document);
+  if (modelContext === null) {
+    window.__quickstartRegistration = { registered: false, reason: 'model_context_unavailable' };
+    return; // unsupported surface: fail closed, no tool
+  }
+
+  const drivers = new DriverRegistry();
+  drivers.register('livewire', new LivewireBrowserDriver(new GlobalLivewireBrowserRuntime()));
+
+  const lifecycle = new WebMcpRegistrationLifecycle(modelContext, drivers, { resultMode: 'envelope' });
+  try {
+    lease = await lifecycle.register([{ definition: descriptor.definition, binding: descriptor.binding }]);
+    window.__quickstartRegistration = { registered: true, reason: null };
+  } catch {
+    // Registration failed (identity, duplicate tool, surface rejection):
+    // report it diagnostically instead of leaving an unhandled rejection.
+    lease = null;
+    window.__quickstartRegistration = { registered: false, reason: 'registration_threw' };
+  }
+}
+
+function dispose() {
+  try {
+    lease?.dispose();
+  } catch {
+    // never break the host page
+  }
+  lease = null;
+}
+
+window.addEventListener('livewire:navigating', dispose);
+window.addEventListener('livewire:navigated', () => {
+  dispose();
+  void register();
+});
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => void register());
+} else {
+  void register();
+}
 ```
 
-The module disposes the registration lease on Livewire navigation and
-re-registers when a descriptor-carrying page returns. Full file:
-[`quickstart-register.mjs`](../../examples/minimal-quickstart/public/js/quickstart-register.mjs);
-the provider hook lives in
-[`QuickstartProvider.php`](../../examples/minimal-quickstart/app/Providers/QuickstartProvider.php).
+Add this entry inside the provider array in `bootstrap/providers.php`.
+Keep all existing providers.
 
-## Step 4 — verify
+<!-- quickstart:provider-entry -->
+```php
+    \App\Providers\QuickstartProvider::class,
+```
+
+From the consumer app root, copy the published runtime JavaScript into
+the public location referenced by the provider's import map:
+
+<!-- quickstart:runtime-assets -->
+```sh
+mkdir -p public/js/browser-runtime
+cp node_modules/@surfacerelay/browser-runtime/dist/*.js public/js/browser-runtime/
+```
+
+## 4. Allow the demo user into the panel
+
+If your application already has a Filament access policy, keep it. For this
+disposable example only, make `app/Models/User.php` implement
+`\Filament\Models\Contracts\FilamentUser` and add the following method.
+Do not copy this permissive access rule into a real app.
+
+<!-- quickstart:demo-panel-method -->
+```php
+    public function canAccessPanel(\Filament\Panel $panel): bool
+    {
+        return true;
+    }
+```
+
+Run `php artisan migrate` and use `php artisan make:filament-user` to create a
+local test login if you do not already have one. For ready-made synthetic
+orders, run the Docker walkthrough above.
+
+## 5. Verify
 
 - **Server side, in CI:** the guarded workflow
   ([`t913-quickstart-consumer.yml`](../../.github/workflows/t913-quickstart-consumer.yml))

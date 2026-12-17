@@ -22,6 +22,8 @@ fi
 mkdir -p /work
 cp -r "$REPO/scripts" /work/scripts
 cp -r "$REPO/examples" /work/examples
+mkdir -p /work/docs/consumers
+cp "$REPO/docs/consumers/getting-started.md" /work/docs/consumers/getting-started.md
 find /work -type f -name '*.sh' -exec sed -i 's/\r$//' {} +
 REPO=/work
 
@@ -29,10 +31,6 @@ bash "$REPO/scripts/acceptance/a2-alpha3/run_a2_01.sh" "$CONSUMER/instance"
 
 app="$CONSUMER/instance/app"
 python3 "$REPO/examples/minimal-quickstart/install_overlay.py" "$app"
-
-# Serve the published runtime bytes (the import map points here).
-mkdir -p "$app/public/js/browser-runtime"
-cp "$app/node_modules/@surfacerelay/browser-runtime/dist/"*.js "$app/public/js/browser-runtime/"
 
 cd "$app"
 php artisan migrate --force
