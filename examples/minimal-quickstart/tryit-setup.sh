@@ -27,10 +27,12 @@ cp "$REPO/docs/consumers/getting-started.md" /work/docs/consumers/getting-starte
 find /work -type f -name '*.sh' -exec sed -i 's/\r$//' {} +
 REPO=/work
 
-bash "$REPO/scripts/acceptance/a2-alpha3/run_a2_01.sh" "$CONSUMER/instance"
-
+python3 "$REPO/scripts/acceptance/a2-alpha3/preflight.py"
+mkdir -p "$CONSUMER/instance"
 app="$CONSUMER/instance/app"
-python3 "$REPO/examples/minimal-quickstart/install_overlay.py" "$app"
+python3 "$REPO/examples/minimal-quickstart/install_overlay.py" "$app" --bootstrap
+python3 "$REPO/scripts/acceptance/a2-alpha3/verify_install.py" "$app"
+python3 "$REPO/scripts/acceptance/a2-alpha3/verify_payload.py" "$app"
 
 cd "$app"
 php artisan migrate --force

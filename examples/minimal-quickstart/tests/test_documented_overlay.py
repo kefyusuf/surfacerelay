@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 EXAMPLE = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("overlay", EXAMPLE / "install_overlay.py")
@@ -30,6 +31,31 @@ class DocumentedOverlayTest(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 overlay.read_blocks(invalid)
+
+    def test_bootstrap_argv_comes_from_exact_documented_allowlist(self):
+        blocks = overlay.read_blocks(overlay.GUIDE.read_text(encoding="utf-8"))
+        commands = overlay.bootstrap_commands(blocks["bootstrap-commands"])
+        self.assertIn(["npm", "run", "build"], commands)
+        for suffix in ("\nunknown-command\n", " && unknown-command"):
+            with self.assertRaises(ValueError):
+                overlay.bootstrap_commands(blocks["bootstrap-commands"].strip() + suffix)
+
+    def test_bootstrap_uses_verified_argv_and_never_invokes_a_shell(self):
+        blocks = overlay.read_blocks(overlay.GUIDE.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory, patch.object(overlay.subprocess, "run") as run:
+            target = Path(directory) / "consumer"
+            overlay.bootstrap(target, overlay.bootstrap_commands(blocks["bootstrap-commands"]))
+            self.assertEqual(run.call_args_list[0].args[0][3], "consumer")
+            self.assertEqual(run.call_args_list[0].kwargs, {"cwd": target.parent, "check": True})
+            self.assertEqual(run.call_args_list[-1].args[0], ["npm", "run", "build"])
+            for call in run.call_args_list[1:]:
+                self.assertEqual(call.kwargs, {"cwd": target, "check": True})
+
+    def test_unexpected_provider_and_demo_user_blocks_are_rejected(self):
+        blocks = overlay.read_blocks(overlay.GUIDE.read_text(encoding="utf-8"))
+        for name in ("provider-entry", "demo-panel-interface", "demo-panel-method"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                overlay.validate_demo_blocks(blocks | {name: "unexpected source\n"})
 
     def test_destination_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
