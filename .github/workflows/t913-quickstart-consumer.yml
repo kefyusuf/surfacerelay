@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   quickstart-consumer:
-    if: github.head_ref == 'docs/t-913-minimal-quickstart' && github.event.pull_request.head.repo.full_name == 'kefyusuf/surfacerelay'
+    if: github.event.pull_request.head.repo.full_name == 'kefyusuf/surfacerelay'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -42,32 +42,33 @@ jobs:
           tools: composer:v2
           extensions: mbstring, pdo_sqlite, sqlite3, xml, zip, openssl, intl, fileinfo
           coverage: none
-      - name: Preflight and lint the documented quickstart code
+      - name: Preflight and test the documented overlay reader
         shell: bash
         run: |
           set -euo pipefail
           python3 scripts/acceptance/a2-alpha3/preflight.py --output "$RUNNER_TEMP/t913-preflight.json"
-          find examples/minimal-quickstart/app examples/minimal-quickstart/database -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: Install clean registry-only Laravel 13 and Filament 5 consumer
+          python3 -m unittest discover -s examples/minimal-quickstart/tests -p test_documented_overlay.py -v
+      - name: Install and apply the documented quickstart on a fresh consumer
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/acceptance/a2-alpha3/run_a2_01.sh "$RUNNER_TEMP/t913-consumer"
-      - name: Apply the documented quickstart overlay
+          mkdir -p "$RUNNER_TEMP/t913-consumer"
+          python3 examples/minimal-quickstart/install_overlay.py "$RUNNER_TEMP/t913-consumer/app" --bootstrap
+      - name: Verify registry lock and installed payload
         shell: bash
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/t913-consumer/app"
-          python3 examples/minimal-quickstart/install_overlay.py "$app"
-          # Serve the published runtime bytes the document's import map points to.
-          mkdir -p "$app/public/js/browser-runtime"
-          cp "$app/node_modules/@surfacerelay/browser-runtime/dist/"*.js "$app/public/js/browser-runtime/"
+          python3 scripts/acceptance/a2-alpha3/verify_install.py "$app" > "$RUNNER_TEMP/t913-consumer/a2-01-lock-verification.json"
+          python3 scripts/acceptance/a2-alpha3/verify_payload.py "$app" > "$RUNNER_TEMP/t913-consumer/a2-01-critical-payload-verification.json"
       - name: Run the quickstart PHPUnit acceptance on the fresh consumer
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/t913-consumer/app"
           test -f database/database.sqlite || touch database/database.sqlite
+          mkdir -p tests/Feature
+          cp "$GITHUB_WORKSPACE/examples/minimal-quickstart/tests/Feature/QuickstartTest.php" tests/Feature/QuickstartTest.php
           php artisan migrate --force
           ./vendor/bin/phpunit --log-junit "$RUNNER_TEMP/t913-junit.xml" tests/Feature/QuickstartTest.php
           python3 "$GITHUB_WORKSPACE/examples/minimal-quickstart/check_junit.py" \
@@ -78,7 +79,7 @@ jobs:
           set -euo pipefail
           suite="$RUNNER_TEMP/t913-node"
           mkdir -p "$suite/public/js" "$suite/tests"
-          cp -- "$GITHUB_WORKSPACE/examples/minimal-quickstart/public/js/quickstart-register.mjs" "$suite/public/js/quickstart-register.mjs"
+          cp -- "$RUNNER_TEMP/t913-consumer/app/public/js/quickstart-register.mjs" "$suite/public/js/quickstart-register.mjs"
           cp -- "$GITHUB_WORKSPACE/examples/minimal-quickstart/tests/quickstart-register.test.mjs" "$suite/tests/quickstart-register.test.mjs"
           printf '%s\n' '{"name":"t913-quickstart-glue","private":true,"type":"module","dependencies":{"@surfacerelay/browser-runtime":"0.1.0-alpha.3"}}' > "$suite/package.json"
           npm --prefix "$suite" install --no-package-lock --ignore-scripts --no-audit --no-fund
