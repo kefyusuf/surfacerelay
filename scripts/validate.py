@@ -10,10 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 try:
     from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 except ImportError:
-    print('ERROR: jsonschema is required. Install with: python -m pip install jsonschema', file=sys.stderr)
+    print('ERROR: jsonschema is required. Install with: python -m pip install -r requirements-dev.txt', file=sys.stderr)
     raise SystemExit(2)
 
 FORMAT_CHECKER = FormatChecker()
+# JSON Schema treats unregistered formats as annotations. Do not let a
+# partial dependency install turn date-time validation into a no-op.
+if 'date-time' not in FORMAT_CHECKER.checkers:
+    print(
+        'ERROR: date-time format validation is unavailable. '
+        'Install with: python -m pip install -r requirements-dev.txt',
+        file=sys.stderr,
+    )
+    raise SystemExit(2)
 
 from htmx_result_contract import validate_htmx_result_contract
 from webmcp_result_contract import validate_webmcp_result_contract
