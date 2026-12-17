@@ -7,9 +7,14 @@ after the two-week window). Append rows; never rewrite history.
 
 | Candidate | Channel | Sent (date) | Thread link | Outcome | Report issue |
 | --- | --- | --- | --- | --- | --- |
-| liberusoftware/project-ecommerce-laravel-filament (formerly liberu-ecommerce/ecommerce-laravel) | GitHub issue | 2026-12-02 | https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130 | sent — two-week cool-off until 2026-12-16 | — |
+| liberusoftware/project-ecommerce-laravel-filament (formerly liberu-ecommerce/ecommerce-laravel) | GitHub issue | 2026-12-02 | https://github.com/liberusoftware/project-ecommerce-laravel-php-filament/issues/1130 | sent — two-week cool-off until 2026-12-16 | — |
 | tomatophp/filament-ecommerce | GitHub discussion/issue | — | — | not sent | — |
 | (third candidate) | GitHub issue | — | — | not sent | — |
+
+## Reply events
+
+- 2026-12-17: **replied**. [Liberu maintainer acknowledgment](https://github.com/liberusoftware/project-ecommerce-laravel-php-filament/issues/1130#issuecomment-7816038944).
+  An independent trial has not been reported.
 
 ## Statuses used
 

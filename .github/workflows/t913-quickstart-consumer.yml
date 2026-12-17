@@ -3,7 +3,7 @@ name: T-913 quickstart verified consumer
 # Verify the documented quickstart on fresh registry consumers.
 on:
   pull_request:
-    branches: [main, docs/liberu-quickstart-ci]
+    branches: [main, docs/liberu-quickstart-ci, docs/liberu-team-trial]
     paths:
       - '.github/workflows/t913-quickstart-consumer.yml'
       - 'examples/minimal-quickstart/**'
@@ -31,6 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         profile: [default, teams]
+        php-version: ['8.4', '8.5']
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       COMPOSER_NO_INTERACTION: '1'
@@ -47,7 +48,7 @@ jobs:
           python-version: '3.12'
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php-version }}
           tools: composer:v2
           extensions: mbstring, pdo_sqlite, sqlite3, xml, zip, openssl, intl, fileinfo
           coverage: none
@@ -131,7 +132,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: t913-quickstart-json-${{ matrix.profile }}
+          name: t913-quickstart-json-${{ matrix.profile }}-php-${{ matrix.php-version }}
           retention-days: 3
           if-no-files-found: warn
           path: |
