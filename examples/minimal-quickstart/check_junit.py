@@ -16,13 +16,20 @@ EXPECTED = frozenset({
 })
 
 
-def summarize(xml: Path) -> dict:
+TEAM_EXPECTED = frozenset({
+    'test_member_reads_own_team_order_without_mutating_orders',
+    'test_foreign_order_and_nonmember_context_are_denied',
+})
+
+
+def summarize(xml: Path, teams: bool = False) -> dict:
+    expected = TEAM_EXPECTED if teams else EXPECTED
     if not xml.is_file() or xml.stat().st_size > 256_000:
         raise ValueError('Missing or oversized PHPUnit XML')
     root = ElementTree.parse(xml).getroot()
     cases = root.findall('.//testcase')
     names = [case.get('name') for case in cases]
-    if len(cases) != len(EXPECTED) or set(names) != EXPECTED or len(names) != len(set(names)):
+    if len(cases) != len(expected) or set(names) != expected or len(names) != len(set(names)):
         raise ValueError(f'Unexpected PHPUnit test identity or count: {names!r}')
     for case in cases:
         if any(case.find(tag) is not None for tag in ('error', 'failure', 'skipped')):
@@ -31,6 +38,7 @@ def summarize(xml: Path) -> dict:
         'gate': 'T-913-quickstart-consumer',
         'result': 'PASS_T913_QUICKSTART_READ_ONLY',
         'tests': len(cases),
+        'profile': 'teams' if teams else 'default',
         'failures': 0,
         'errors': 0,
         'skipped': 0,
@@ -40,11 +48,11 @@ def summarize(xml: Path) -> dict:
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print('Usage: python3 check_junit.py junit.xml result.json', file=sys.stderr)
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "teams"):
+        print('Usage: python3 check_junit.py junit.xml result.json [teams]', file=sys.stderr)
         return 2
     try:
-        report = summarize(Path(sys.argv[1]))
+        report = summarize(Path(sys.argv[1]), teams=len(sys.argv) == 4)
         Path(sys.argv[2]).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(json.dumps(report, indent=2))
         return 0

@@ -1,9 +1,14 @@
 name: T-913 quickstart verified consumer
 
-# PR-only proof that the documented quickstart code works on a fresh
-# registry consumer; never workflow_dispatch.
+# Verify the documented quickstart on fresh registry consumers.
 on:
   pull_request:
+    branches: [main, docs/liberu-quickstart-ci]
+    paths:
+      - '.github/workflows/t913-quickstart-consumer.yml'
+      - 'examples/minimal-quickstart/**'
+      - 'docs/consumers/getting-started.md'
+  push:
     branches: [main]
     paths:
       - '.github/workflows/t913-quickstart-consumer.yml'
@@ -19,16 +24,20 @@ concurrency:
 
 jobs:
   quickstart-consumer:
-    if: github.event.pull_request.head.repo.full_name == 'kefyusuf/surfacerelay'
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'kefyusuf/surfacerelay'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, teams]
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       COMPOSER_NO_INTERACTION: '1'
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -57,8 +66,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 examples/minimal-quickstart/install_overlay.py "$RUNNER_TEMP/t913-consumer/app"
+          args=("$RUNNER_TEMP/t913-consumer/app")
+          if [[ "${{ matrix.profile }}" == teams ]]; then args+=(--teams); fi
+          python3 examples/minimal-quickstart/install_overlay.py "${args[@]}"
       - name: Run the quickstart PHPUnit acceptance on the fresh consumer
+        if: matrix.profile == 'default'
         shell: bash
         run: |
           set -euo pipefail
@@ -70,6 +82,20 @@ jobs:
           ./vendor/bin/phpunit --log-junit "$RUNNER_TEMP/t913-junit.xml" tests/Feature/QuickstartTest.php
           python3 "$GITHUB_WORKSPACE/examples/minimal-quickstart/check_junit.py" \
             "$RUNNER_TEMP/t913-junit.xml" "$RUNNER_TEMP/t913-result.json"
+      - name: Run the Team action acceptance on the fresh consumer
+        if: matrix.profile == 'teams'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/t913-consumer/app"
+          test -f database/database.sqlite || touch database/database.sqlite
+          mkdir -p tests/Feature
+          cp "$GITHUB_WORKSPACE/examples/minimal-quickstart/tests/fixtures/Team.php" app/Models/Team.php
+          cp "$GITHUB_WORKSPACE/examples/minimal-quickstart/tests/Feature/QuickstartTeamTest.php" tests/Feature/QuickstartTeamTest.php
+          php artisan migrate --force
+          ./vendor/bin/phpunit --log-junit "$RUNNER_TEMP/t913-junit.xml" tests/Feature/QuickstartTeamTest.php
+          python3 "$GITHUB_WORKSPACE/examples/minimal-quickstart/check_junit.py" \
+            "$RUNNER_TEMP/t913-junit.xml" "$RUNNER_TEMP/t913-result.json" teams
       - name: Run the quickstart browser-glue Node suite against the published package
         shell: bash
         run: |
@@ -105,7 +131,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: t913-quickstart-json
+          name: t913-quickstart-json-${{ matrix.profile }}
           retention-days: 3
           if-no-files-found: warn
           path: |

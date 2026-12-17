@@ -39,6 +39,12 @@ class DocumentedOverlayTest(unittest.TestCase):
                 overlay.consumer_path(root, "public/js/quickstart-register.mjs")
 
     def test_cli_installs_documented_files_and_assets(self):
+        self.assert_installed_documentation(teams=False)
+
+    def test_cli_installs_only_documented_team_variant_additions(self):
+        self.assert_installed_documentation(teams=True)
+
+    def assert_installed_documentation(self, *, teams):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             files = {
@@ -62,12 +68,20 @@ class User extends Authenticatable
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(source, encoding="utf-8")
             invocation = [sys.executable, str(EXAMPLE / "install_overlay.py"), str(root)]
+            if teams:
+                invocation.append("--teams")
             result = subprocess.run(invocation, capture_output=True, text=True, timeout=10, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             blocks = overlay.read_blocks(overlay.GUIDE.read_text(encoding="utf-8"))
             for name in overlay.FILES:
                 self.assertEqual((root / name).read_text(encoding="utf-8"), blocks[name])
-            self.assertIn(blocks["provider-entry"], (root / "bootstrap/providers.php").read_text())
+            providers = (root / "bootstrap/providers.php").read_text()
+            self.assertIn(blocks["provider-entry"], providers)
+            self.assertEqual(blocks["team-provider-entry"] in providers, teams)
+            for name in overlay.TEAM_FILES:
+                self.assertEqual((root / name).is_file(), teams)
+                if teams:
+                    self.assertEqual((root / name).read_text(encoding="utf-8"), blocks[name])
             self.assertIn(blocks["demo-panel-method"], (root / "app/Models/User.php").read_text())
             self.assertEqual((root / overlay.PUBLIC_ASSETS / "chunk.js").read_text(), "export const chunk = true;\n")
             second = subprocess.run(invocation, capture_output=True, text=True, timeout=10, check=False)

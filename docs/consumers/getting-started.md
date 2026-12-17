@@ -14,7 +14,8 @@ the exact code the CI job installs and runs. Use a disposable local app and
 synthetic orders for the walkthrough.
 
 You will NOT find write paths, confirmation receipts, idempotency keys, output
-redaction or multi-tenancy plumbing here. Those are real requirements for real
+redaction in the default example. The optional Team example below adds tenancy.
+Those other features are real requirements for real
 actions and are documented as later steps (see *After the quickstart*).
 
 ## Before you start
@@ -126,6 +127,7 @@ use SurfaceRelay\Laravel\Runtime\Pipeline\ActionExecutionStage;
 use SurfaceRelay\Laravel\Runtime\Pipeline\ActionPipelineOutcome;
 use SurfaceRelay\Laravel\Runtime\Pipeline\AuthorizationStage;
 use App\Support\FixedTenantResolver;
+use SurfaceRelay\Laravel\Contracts\TenantResolver;
 use SurfaceRelay\Laravel\Validation\InMemoryActionValidationRules;
 use SurfaceRelay\Laravel\Validation\LaravelInputValidationStage;
 
@@ -230,7 +232,9 @@ final class InspectOrder
             $bus,
             new TrustedContextComposer(
                 new LaravelAuthenticatedActorResolver(app(AuthFactory::class), 'web'),
-                new FixedTenantResolver(),
+                app()->bound(TenantResolver::class)
+                    ? app(TenantResolver::class)
+                    : new FixedTenantResolver(),
             ),
         ))->dispatch(
             page: $page,
@@ -669,6 +673,116 @@ orders, run the Docker walkthrough above.
   should return the descriptor component. The repository's own real-Chrome
   proof ([A2-08](../../scripts/acceptance/a2-08-native-chrome/README.md))
   demonstrates the same discovery/invocation path end to end.
+
+## Optional: use the Filament Team selected by your application
+
+For an existing Team-based panel, use Filament's
+[tenant membership contract](https://filamentphp.com/docs/5.x/users/tenancy):
+the panel uses your `Team` model, and its user implements
+`HasTenants::canAccessTenant()` using your real membership rules. Keep the
+panel's own access and resource-scoping rules. The demo uses the `web`
+guard and stores the Team key as a string in `quickstart_orders.tenant_id`;
+adapt both to your app rather than trusting an incoming team parameter.
+
+Add these two files and register the Team provider **after**
+`QuickstartProvider`. The resolver checks membership on every invocation;
+the order Gate independently checks the same selected Team, membership, and
+the order's ownership. The action does not accept a team ID from the caller.
+
+### `app/Support/FilamentTeamTenantResolver.php`
+
+<!-- quickstart:app/Support/FilamentTeamTenantResolver.php -->
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use App\Models\Team;
+use Filament\Facades\Filament;
+use Filament\Models\Contracts\HasTenants;
+use Illuminate\Support\Facades\Auth;
+use SurfaceRelay\Laravel\Runtime\Context\ResolvedTrustedValue;
+use SurfaceRelay\Laravel\Contracts\TenantResolver;
+use SurfaceRelay\Laravel\Runtime\Context\ContextProvenance;
+
+final class FilamentTeamTenantResolver implements TenantResolver
+{
+    public function resolve(): ?ResolvedTrustedValue
+    {
+        $actor = Auth::guard('web')->user();
+        $team = Filament::getTenant();
+
+        if (! $actor instanceof HasTenants || ! $team instanceof Team
+            || $team->getKey() === null || ! $actor->canAccessTenant($team)) {
+            return null;
+        }
+
+        $key = (string) $team->getKey();
+
+        return new ResolvedTrustedValue(
+            value: $key,
+            provenance: new ContextProvenance('quickstart.filament-team'),
+            confirmationScopeKey: 'team:' . $key,
+        );
+    }
+}
+```
+
+### `app/Providers/QuickstartTeamProvider.php`
+
+<!-- quickstart:app/Providers/QuickstartTeamProvider.php -->
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Models\Team;
+use App\Models\User;
+use App\Support\FilamentTeamTenantResolver;
+use Filament\Facades\Filament;
+use Filament\Models\Contracts\HasTenants;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+use SurfaceRelay\Laravel\Contracts\TenantResolver;
+
+final class QuickstartTeamProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(TenantResolver::class, FilamentTeamTenantResolver::class);
+    }
+
+    public function boot(): void
+    {
+        Gate::define('view-quickstart-order', static function (User $actor, string $tenant, int $orderId): bool {
+            $team = Filament::getTenant();
+
+            return $actor instanceof HasTenants
+                && $team instanceof Team
+                && $team->getKey() !== null
+                && (string) $team->getKey() === $tenant
+                && $actor->canAccessTenant($team)
+                && DB::table('quickstart_orders')->where('id', $orderId)->where('tenant_id', $tenant)->exists();
+        });
+    }
+}
+```
+
+<!-- quickstart:team-provider-entry -->
+```php
+    \App\Providers\QuickstartTeamProvider::class,
+```
+
+CI applies this optional variant with the same Markdown installer. It uses
+two synthetic teams and orders, supplies the selected tenant through the
+Filament manager, and checks both allowed and denied calls without changing
+orders. This covers the action boundary; it does not verify your panel routes
+or the Liberu application itself.
 
 ## The security model you just used
 
