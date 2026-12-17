@@ -48,16 +48,19 @@ jobs:
           set -euo pipefail
           python3 scripts/acceptance/a2-alpha3/preflight.py --output "$RUNNER_TEMP/t913-preflight.json"
           python3 -m unittest discover -s examples/minimal-quickstart/tests -p test_documented_overlay.py -v
-      - name: Install clean registry-only Laravel 13 and Filament 5 consumer
+      - name: Install and apply the documented quickstart on a fresh consumer
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/acceptance/a2-alpha3/run_a2_01.sh "$RUNNER_TEMP/t913-consumer"
-      - name: Apply the documented quickstart overlay
+          mkdir -p "$RUNNER_TEMP/t913-consumer"
+          python3 examples/minimal-quickstart/install_overlay.py "$RUNNER_TEMP/t913-consumer/app" --bootstrap
+      - name: Verify registry lock and installed payload
         shell: bash
         run: |
           set -euo pipefail
-          python3 examples/minimal-quickstart/install_overlay.py "$RUNNER_TEMP/t913-consumer/app"
+          app="$RUNNER_TEMP/t913-consumer/app"
+          python3 scripts/acceptance/a2-alpha3/verify_install.py "$app" > "$RUNNER_TEMP/t913-consumer/a2-01-lock-verification.json"
+          python3 scripts/acceptance/a2-alpha3/verify_payload.py "$app" > "$RUNNER_TEMP/t913-consumer/a2-01-critical-payload-verification.json"
       - name: Run the quickstart PHPUnit acceptance on the fresh consumer
         shell: bash
         run: |

@@ -7,7 +7,9 @@ Never remove data or operate within the SurfaceRelay source checkout.
 from __future__ import annotations
 import json
 from pathlib import Path
+import shlex
 import shutil
+import subprocess
 import sys
 
 GUIDE = Path(__file__).resolve().parents[2] / "docs/consumers/getting-started.md"
@@ -21,7 +23,7 @@ FILES = frozenset({
     "database/migrations/2026_10_27_000000_create_quickstart_orders.php",
     "public/js/quickstart-register.mjs",
 })
-ALLOWED = FILES | {"provider-entry", "demo-panel-method", "runtime-assets"}
+ALLOWED = FILES | {"provider-entry", "demo-panel-method", "demo-panel-interface", "runtime-assets", "bootstrap-commands"}
 USER_CLASS_MARKER = "class User extends Authenticatable\n{"
 ASSETS = "node_modules/@surfacerelay/browser-runtime/dist"
 PUBLIC_ASSETS = "public/js/browser-runtime"
@@ -41,7 +43,7 @@ def read_blocks(markdown: str) -> dict[str, str]:
         name = marker.removeprefix("<!-- quickstart:").removesuffix(" -->")
         if name not in ALLOWED or name in blocks:
             raise ValueError(f"Unexpected or duplicate quickstart block: {name}")
-        language = "sh" if name == "runtime-assets" else "js" if name.endswith(".mjs") else "php"
+        language = "sh" if name in {"runtime-assets", "bootstrap-commands"} else "js" if name.endswith(".mjs") else "php"
         if i == len(lines) or lines[i] != "```" + language:
             raise ValueError(f"Missing fenced source for {name}")
         i += 1
@@ -60,6 +62,51 @@ def read_blocks(markdown: str) -> dict[str, str]:
     return blocks
 
 
+BOOTSTRAP = [
+    ["composer", "create-project", "laravel/laravel", "quickstart", "^13.0",
+     "--no-interaction", "--no-progress", "--prefer-dist"],
+    ["cd", "quickstart"],
+    ["composer", "require", "filament/filament:^5.0", "surfacerelay/laravel:0.1.0-alpha.3",
+     "--no-interaction", "--no-progress", "--prefer-dist"],
+    ["php", "artisan", "filament:install", "--panels", "--no-interaction"],
+    ["npm", "install", "--save-exact", "@surfacerelay/browser-runtime@0.1.0-alpha.3",
+     "--no-audit", "--no-fund"],
+    ["npm", "run", "build"],
+]
+DEMO_BLOCKS = {
+    "provider-entry": r"    \App\Providers\QuickstartProvider::class," + "\n",
+    "demo-panel-interface": r"class User extends Authenticatable implements \Filament\Models\Contracts\FilamentUser" + "\n",
+    "demo-panel-method": r"""    public function canAccessPanel(\Filament\Panel $panel): bool
+    {
+        return true;
+    }
+""",
+}
+
+
+def bootstrap_commands(block: str) -> list[list[str]]:
+    commands = [shlex.split(line, comments=False) for line in block.splitlines()]
+    if commands != BOOTSTRAP:
+        raise ValueError("Unexpected documented consumer bootstrap command")
+    return commands
+
+
+def validate_demo_blocks(blocks: dict[str, str]) -> None:
+    for name, expected in DEMO_BLOCKS.items():
+        if blocks[name] != expected:
+            raise ValueError(f"Unexpected documented demo block: {name}")
+
+
+def bootstrap(target: Path, commands: list[list[str]]) -> None:
+    if target.exists() or target.name.startswith("-") or not target.parent.is_dir():
+        raise ValueError("Bootstrap needs a nonexistent app in an existing directory")
+    create, _documented_cd, *install = commands
+    # Only substitute the output directory in the verified create-project argv.
+    subprocess.run([*create[:3], target.name, *create[4:]], cwd=target.parent, check=True)
+    for command in install:
+        subprocess.run(command, cwd=target, check=True)
+
+
 def consumer_path(root: Path, relative: str) -> Path:
     path = root
     for part in Path(relative).parts:
@@ -69,7 +116,7 @@ def consumer_path(root: Path, relative: str) -> Path:
     return path
 
 
-def panel_user_source(original: str, method: str) -> str:
+def panel_user_source(original: str, declaration: str, method: str) -> str:
     """Conservatively patch only the standard disposable Laravel User skeleton."""
     if (not original.startswith('<?php\n')
             or 'namespace App\\Models;' not in original
@@ -80,25 +127,33 @@ def panel_user_source(original: str, method: str) -> str:
         raise ValueError('Unexpected Laravel User model; refusing panel access patch')
     return original.replace(
         USER_CLASS_MARKER,
-        'class User extends Authenticatable implements \\Filament\\Models\\Contracts\\FilamentUser\n{',
+        declaration + '{',
         1,
     )[:-2] + '\n' + method + '}\n'
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print('Usage: python3 install_overlay.py /absolute/fresh/registry/consumer/app', file=sys.stderr)
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--bootstrap"):
+        print('Usage: python3 install_overlay.py /absolute/fresh/registry/consumer/app [--bootstrap]', file=sys.stderr)
         return 2
     target = Path(sys.argv[1])
     if not target.is_absolute():
         print('Target path must be absolute', file=sys.stderr)
         return 2
     try:
-        if not target.is_dir() or target.is_symlink():
-            raise ValueError('Target must be an existing non-symlink Laravel application')
+        target = target.absolute()
         for parent in (target, *target.parents):
             if parent.is_symlink():
                 raise ValueError('Target path traverses a symlink')
+        target = target.resolve()
+        if target.is_relative_to(GUIDE.parents[2]):
+            raise ValueError("Target must be outside the SurfaceRelay source checkout")
+        blocks = read_blocks(GUIDE.read_text(encoding="utf-8"))
+        validate_demo_blocks(blocks)
+        if "--bootstrap" in sys.argv[2:]:
+            bootstrap(target, bootstrap_commands(blocks["bootstrap-commands"]))
+        if not target.is_dir():
+            raise ValueError('Target must be an existing Laravel application')
         for name in ('composer.json', 'composer.lock', 'package.json', 'package-lock.json', 'bootstrap/providers.php'):
             if not consumer_path(target, name).is_file():
                 raise ValueError(f'Missing installed consumer file: {name}')
@@ -111,7 +166,6 @@ def main() -> int:
         if pj.get('dependencies', {}).get('@surfacerelay/browser-runtime') != '0.1.0-alpha.3':
             raise ValueError('npm alpha.3 requirement is not exact')
 
-        blocks = read_blocks(GUIDE.read_text(encoding="utf-8"))
         if blocks["runtime-assets"].splitlines() != [
             f"mkdir -p {PUBLIC_ASSETS}",
             f"cp {ASSETS}/*.js {PUBLIC_ASSETS}/",
@@ -134,7 +188,7 @@ def main() -> int:
                 raise ValueError(f"Destination parent is not a directory: {path}")
 
         user_path = consumer_path(target, "app/Models/User.php")
-        updated_user = panel_user_source(user_path.read_text(encoding="utf-8"), blocks["demo-panel-method"])
+        updated_user = panel_user_source(user_path.read_text(encoding="utf-8"), blocks["demo-panel-interface"], blocks["demo-panel-method"])
         providers_path = consumer_path(target, "bootstrap/providers.php")
         providers = providers_path.read_text(encoding="utf-8")
         if (providers.count("];\n") != 1 or not providers.endswith("];\n")
@@ -150,7 +204,7 @@ def main() -> int:
             shutil.copyfile(source, dest)
         providers_path.write_text(updated, encoding="utf-8")
         user_path.write_text(updated_user, encoding="utf-8")
-    except (ValueError, OSError, KeyError) as e:
+    except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as e:
         print(f'Quickstart overlay BLOCKED: {e}', file=sys.stderr)
         return 2
     print(json.dumps({'status': 'INSTALLED_NOT_TESTED', 'files': [str(d.relative_to(target)) for d, _ in entries]}, indent=2))

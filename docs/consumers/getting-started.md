@@ -33,20 +33,24 @@ action's meaning depends on live application surface state.
 | A Laravel 13 app with a Filament 5 admin panel and login | you will add the code to **your own** app |
 | Chrome 150+ with WebMCP available (for the browser check) | enable `chrome://flags/#enable-webmcp-testing`, or launch Chrome with `--enable-features=WebMCP` |
 
-For the same clean starting point as CI, create the app from scratch:
+For the same clean starting point as CI, run these commands from a new
+workspace. On an existing app, keep its framework and panel setup and run
+only the SurfaceRelay Composer install and the npm commands from the app root.
 
+<!-- quickstart:bootstrap-commands -->
 ```sh
-composer create-project laravel/laravel quickstart '^13.0'
+composer create-project laravel/laravel quickstart '^13.0' --no-interaction --no-progress --prefer-dist
 cd quickstart
-composer require 'filament/filament:^5.0'
+composer require 'filament/filament:^5.0' 'surfacerelay/laravel:0.1.0-alpha.3' --no-interaction --no-progress --prefer-dist
 php artisan filament:install --panels --no-interaction
+npm install --save-exact '@surfacerelay/browser-runtime@0.1.0-alpha.3' --no-audit --no-fund
+npm run build
 ```
 
-Then, from the app root, install the published packages:
-
-- `composer require surfacerelay/laravel:0.1.0-alpha.3`
-- `npm install --save-exact @surfacerelay/browser-runtime@0.1.0-alpha.3`
-- Install the exact alpha versions; alpha releases make no compatibility promises.
+The browser runtime and Laravel adapter are pinned to the exact published
+alpha versions. Alpha releases make no compatibility promises. The build
+command prepares the fresh Laravel application's own assets; the separate
+copy below serves SurfaceRelay's published JavaScript.
 
 **Want to see it working before writing anything?** On a machine with Docker:
 
@@ -636,9 +640,14 @@ cp node_modules/@surfacerelay/browser-runtime/dist/*.js public/js/browser-runtim
 ## 4. Allow the demo user into the panel
 
 If your application already has a Filament access policy, keep it. For this
-disposable example only, make `app/Models/User.php` implement
-`\Filament\Models\Contracts\FilamentUser` and add the following method.
+disposable example only, replace the class declaration in
+`app/Models/User.php` with the following line and add the documented method.
 Do not copy this permissive access rule into a real app.
+
+<!-- quickstart:demo-panel-interface -->
+```php
+class User extends Authenticatable implements \Filament\Models\Contracts\FilamentUser
+```
 
 <!-- quickstart:demo-panel-method -->
 ```php
