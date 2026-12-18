@@ -3,7 +3,7 @@ name: T-913 quickstart verified consumer
 # Verify the documented quickstart on fresh registry consumers.
 on:
   pull_request:
-    branches: [main, docs/liberu-quickstart-ci, docs/liberu-team-trial]
+    branches: [main]
     paths:
       - '.github/workflows/t913-quickstart-consumer.yml'
       - 'examples/minimal-quickstart/**'
