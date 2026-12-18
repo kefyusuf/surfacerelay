@@ -708,6 +708,9 @@ jobs:
           - php-version: '8.4'
             illuminate-version: '^13.0'
             testbench-version: '^11.0'
+          - php-version: '8.5'
+            illuminate-version: '^13.0'
+            testbench-version: '^11.0'
     name: php-tests (PHP ${{ matrix.php-version }}, Illuminate ${{ matrix.illuminate-version }}, Testbench ${{ matrix.testbench-version }})
     steps:
       - uses: actions/checkout@v7

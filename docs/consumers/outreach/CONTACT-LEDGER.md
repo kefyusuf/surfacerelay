@@ -11,6 +11,12 @@ after the two-week window). Append rows; never rewrite history.
 | tomatophp/filament-ecommerce | GitHub discussion/issue | — | — | not sent | — |
 | (third candidate) | GitHub issue | — | — | not sent | — |
 
+## Reply events
+
+- 2026-12-17: **replied**. [Liberu maintainer acknowledgment](https://github.com/liberusoftware/project-ecommerce-laravel-php-filament/issues/1130#issuecomment-7816038944).
+  The thread now lives under `liberusoftware/project-ecommerce-laravel-php-filament`.
+  An independent trial has not been reported.
+
 ## Statuses used
 
 - `sent` — first contact is out; two-week cool-off starts.
