@@ -787,6 +787,11 @@ final class QuickstartTeamProvider extends ServiceProvider
     \App\Providers\QuickstartTeamProvider::class,
 ```
 
+### Adapting the example to Liberu’s merchant panel
+
+- Use the tenant-scoped `/app` panel. Put `QuickstartOrderResource` and its page under `app/Filament/App/Resources` with matching namespaces and imports, or register the resource explicitly on that panel. Liberu does not discover the default `app/Filament/Resources` location there. See its [AppPanelProvider](https://github.com/liberusoftware/project-ecommerce-laravel-php-filament/blob/main/app/Providers/Filament/AppPanelProvider.php).
+- Keep Filament’s resource tenant scoping enabled. The panel expects a `team()` ownership relation: for these synthetic orders, define it on `QuickstartOrder` as `belongsTo(Team::class, 'tenant_id')`. Match the inverse relation to the panel’s configuration if needed. Use a disposable database and verify that both the table and the action only show the current team’s orders. The action’s Gate does not scope the page’s table.
+
 CI applies this optional variant with the same Markdown installer. It uses
 two synthetic teams and orders, supplies the selected tenant through the
 Filament manager, and checks both allowed and denied calls without changing
