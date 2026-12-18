@@ -23,7 +23,14 @@ FILES = frozenset({
     "database/migrations/2026_10_27_000000_create_quickstart_orders.php",
     "public/js/quickstart-register.mjs",
 })
-ALLOWED = FILES | {"provider-entry", "demo-panel-method", "demo-panel-interface", "runtime-assets", "bootstrap-commands"}
+TEAM_FILES = frozenset({
+    "app/Support/FilamentTeamTenantResolver.php",
+    "app/Providers/QuickstartTeamProvider.php",
+})
+ALLOWED = FILES | TEAM_FILES | {
+    "provider-entry", "team-provider-entry", "demo-panel-method",
+    "demo-panel-interface", "runtime-assets", "bootstrap-commands",
+}
 USER_CLASS_MARKER = "class User extends Authenticatable\n{"
 ASSETS = "node_modules/@surfacerelay/browser-runtime/dist"
 PUBLIC_ASSETS = "public/js/browser-runtime"
@@ -74,6 +81,7 @@ BOOTSTRAP = [
     ["npm", "run", "build"],
 ]
 DEMO_BLOCKS = {
+    "team-provider-entry": r"    \App\Providers\QuickstartTeamProvider::class," + "\n",
     "provider-entry": r"    \App\Providers\QuickstartProvider::class," + "\n",
     "demo-panel-interface": r"class User extends Authenticatable implements \Filament\Models\Contracts\FilamentUser" + "\n",
     "demo-panel-method": r"""    public function canAccessPanel(\Filament\Panel $panel): bool
@@ -133,10 +141,12 @@ def panel_user_source(original: str, declaration: str, method: str) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--bootstrap"):
-        print('Usage: python3 install_overlay.py /absolute/fresh/registry/consumer/app [--bootstrap]', file=sys.stderr)
+    flags = sys.argv[2:]
+    if len(sys.argv) < 2 or len(flags) != len(set(flags)) or set(flags) - {"--bootstrap", "--teams"}:
+        print("Usage: python3 install_overlay.py /absolute/fresh/registry/consumer/app [--bootstrap] [--teams]", file=sys.stderr)
         return 2
     target = Path(sys.argv[1])
+    teams = "--teams" in flags
     if not target.is_absolute():
         print('Target path must be absolute', file=sys.stderr)
         return 2
@@ -150,7 +160,7 @@ def main() -> int:
             raise ValueError("Target must be outside the SurfaceRelay source checkout")
         blocks = read_blocks(GUIDE.read_text(encoding="utf-8"))
         validate_demo_blocks(blocks)
-        if "--bootstrap" in sys.argv[2:]:
+        if "--bootstrap" in flags:
             bootstrap(target, bootstrap_commands(blocks["bootstrap-commands"]))
         if not target.is_dir():
             raise ValueError('Target must be an existing Laravel application')
@@ -180,7 +190,7 @@ def main() -> int:
             if path.is_symlink() or not path.is_file():
                 raise ValueError(f"Unexpected published runtime asset: {path.name}")
             copied.append((path, consumer_path(target, f"{PUBLIC_ASSETS}/{path.name}")))
-        entries = [(consumer_path(target, name), blocks[name]) for name in sorted(FILES)]
+        entries = [(consumer_path(target, name), blocks[name]) for name in sorted(FILES | TEAM_FILES if teams else FILES)]
         for path in [*(dest for dest, _ in entries), *(dest for _, dest in copied)]:
             if path.exists():
                 raise ValueError(f"Refusing to replace existing consumer file: {path}")
@@ -194,7 +204,8 @@ def main() -> int:
         if (providers.count("];\n") != 1 or not providers.endswith("];\n")
                 or blocks["provider-entry"].strip() in providers):
             raise ValueError("Unexpected provider list or provider already registered")
-        updated = providers[:-3] + blocks["provider-entry"] + "];\n"
+        extra_provider = blocks["team-provider-entry"] if teams else ""
+        updated = providers[:-3] + blocks["provider-entry"] + extra_provider + "];\n"
 
         for dest, content in entries:
             dest.parent.mkdir(parents=True, exist_ok=True)
