@@ -2,7 +2,7 @@ import { DriverRegistry } from '/surfacerelay/runtime/driver-registry.js';
 import { FilamentBrowserDriver, FilamentSelectionCoordinator } from '/surfacerelay/runtime/filament-browser-driver.js';
 import { GlobalFilamentSelectionRuntime } from '/surfacerelay/runtime/filament-selection-runtime.js';
 import { GlobalLivewireBrowserRuntime } from '/surfacerelay/runtime/livewire-browser-runtime.js';
-import { resolveDocumentModelContext } from '/surfacerelay/runtime/webmcp-model-context.js';
+import { resolveWebMcpRegistrationSurface } from '/surfacerelay/runtime/webmcp-model-context.js';
 import { WebMcpRegistrationLifecycle } from '/surfacerelay/runtime/webmcp-registration-lifecycle.js';
 
 // Share this coordinator with every Filament helper in this Livewire environment.
@@ -14,7 +14,7 @@ function readServerIssuedTools() {
 }
 
 async function registerWebMcpTools() {
-  const modelContext = resolveDocumentModelContext();
+  const modelContext = resolveWebMcpRegistrationSurface();
   if (!modelContext) {
     return { available: false, lease: null, tools: [] };
   }

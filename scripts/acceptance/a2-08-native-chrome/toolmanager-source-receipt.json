@@ -1,0 +1,48 @@
+{
+  "result": "PASS_TOOLMANAGER_NATIVE_SOURCE_ONLY",
+  "chrome": "Chrome/161.0.8219.4",
+  "flags": [
+    "--headless=new",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--remote-debugging-port=0",
+    "--enable-features=WebMCP,WebMCPv2",
+    "--enable-blink-features=WebMCP,WebMCPv2"
+  ],
+  "legacyApi": "object",
+  "selected": "window.toolManager",
+  "distJsTreeSha256": "6a925008dc8d36af49368f74d5b28e821288db343b195cd3d02423c06e4946b8",
+  "discovery": {
+    "name": "a2.orders.inspect.v1",
+    "outputSchemaMatches": true,
+    "annotations": {
+      "readOnly": true,
+      "untrustedContent": false,
+      "consequential": false,
+      "debugging": false
+    }
+  },
+  "invocation": {
+    "kind": "surfacerelay.webmcp.execution.v1",
+    "status": "returned",
+    "output": {
+      "kind": "value",
+      "value": {
+        "order_id": 101
+      }
+    }
+  },
+  "negative": {
+    "kind": "surfacerelay.webmcp.execution.v1",
+    "status": "execution_failed",
+    "outcome": "unknown",
+    "error": {
+      "code": "execution_failed",
+      "message": "Execution failed. The application outcome is unknown. Verify application state before considering a retry."
+    }
+  },
+  "disposal": true,
+  "reregistration": true,
+  "dispatchCount": 3,
+  "scope": "Real native WebMCP CDP with source-built JS and synthetic driver only; no Laravel or published artifact qualification"
+}

@@ -15,7 +15,7 @@
  *   node run_native_proof.mjs proof    — full discovery/invocation/negative flow + receipts
  */
 
-import { execSync, spawn } from 'node:child_process';
+import { execFileSync, execSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -31,11 +31,13 @@ const CHROME_EXE = process.env.A2_CHROME_PATH ?? 'C:\\Program Files\\Google\\Chr
 const BASE_URL = process.env.A2_BASE_URL ?? 'http://127.0.0.1:8080';
 const MEMBER_EMAIL = process.env.A2_MEMBER_EMAIL ?? 'a2.member@example.test';
 const MEMBER_PASSWORD = process.env.A2_MEMBER_PASSWORD ?? 'a2-acceptance-password';
-const MCP_PACKAGE = 'chrome-devtools-mcp@1.10.1';
+const MCP_PACKAGE = process.env.A2_MCP_PACKAGE ?? 'chrome-devtools-mcp@1.10.1';
+const REQUIRE_TOOL_MANAGER = process.env.A2_REQUIRE_TOOL_MANAGER === '1';
+const SOURCE_AUDIT_SCRIPT = process.env.A2_AUDIT_SCRIPT;
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 function resolveNpxCli() {
-  const candidate = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
+  const candidate = process.env.A2_NPX_CLI ?? join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
   return candidate;
 }
 
@@ -119,7 +121,7 @@ class McpClient {
     } catch {
       this.proc.kill();
     }
-    await once(this.proc, 'exit').catch(() => {});
+    if (this.proc.exitCode === null && this.proc.signalCode === null) await once(this.proc, 'exit').catch(() => {});
   }
 }
 
@@ -129,8 +131,10 @@ async function startMcp() {
     '--yes',
     MCP_PACKAGE,
     '--isolated',
+    ...(REQUIRE_TOOL_MANAGER ? ['--headless=true'] : []),
     '--categoryExperimentalWebmcp=true',
-    `--chromeArg=--enable-features=WebMCP`,
+    `--chromeArg=--enable-features=WebMCP${REQUIRE_TOOL_MANAGER ? ',WebMCPv2' : ''}`,
+    ...(REQUIRE_TOOL_MANAGER ? ['--chromeArg=--enable-blink-features=WebMCP,WebMCPv2'] : []),
     `--executablePath=${CHROME_EXE}`,
   ];
   const proc = spawn(process.execPath, args, { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -141,11 +145,11 @@ async function startMcp() {
     proc.kill();
   }, 120_000);
   try {
-    const result = await client.request('initialize', {
+    const result = await Promise.race([exitPromise.then(({code}) => { throw Error('DevTools MCP exited before initialization: '+code); }), client.request('initialize', {
       protocolVersion: '2025-06-18',
       capabilities: {},
       clientInfo: { name: 'a2-08-native-proof', version: '0.1.0' },
-    });
+    })]);
     client.notify('notifications/initialized');
     console.log('MCP server:', result?.serverInfo?.name, result?.serverInfo?.version);
   } finally {
@@ -269,6 +273,7 @@ async function main() {
       for (const fn of [
         '() => typeof window.Livewire',
         '() => typeof window.Livewire?.first',
+        '() => typeof window.toolManager',
         '() => typeof document.modelContext',
         '() => Boolean(window.__surfacerelayA2Registration)',
       ]) {
@@ -295,7 +300,7 @@ async function main() {
         throw new Error(`Guest run appears authenticated (landed on ${pathNow}) — harness lifecycle leak, not an app result. Kill lingering Chrome trees and rerun.`);
       }
       const guestPass = !guestTools.includes('a2.orders.inspect.v1');
-      writeFileSync(join(HERE, 'guest-result.json'), JSON.stringify({
+      writeFileSync(join(HERE, REQUIRE_TOOL_MANAGER ? 'guest-toolmanager-source-result.json' : 'guest-result.json'), JSON.stringify({
         gate: 'A2-08-native-chrome-guest-discovery',
         result: guestPass ? 'PASS_A2_08_GUEST_NO_DISCOVERY' : 'FAIL',
         landedOn: pathNow,
@@ -321,6 +326,7 @@ async function main() {
         '() => Array.from(document.querySelectorAll("script[type=\\"module\\"]")).map(s => s.src.split("/").pop())',
         'async () => String((await fetch("/js/a2-surfacerelay-page.mjs")).status)',
         'async () => String((await fetch("/js/surfacerelay-browser-runtime.js")).status)',
+        '() => typeof window.toolManager',
         '() => typeof document.modelContext',
         '() => typeof document.modelContext?.registerTool',
         '() => Array.isArray(window.Livewire.all()) ? window.Livewire.all().length : "n/a"',
@@ -341,6 +347,12 @@ async function main() {
 
     await call(client, 'navigate_page', { pageId, url: `${BASE_URL}/admin/a2-orders` });
     await new Promise((resolve) => setTimeout(resolve, 2500));
+    if (REQUIRE_TOOL_MANAGER) {
+      const available = parseEval(textOf(await call(client, 'evaluate_script', {
+        pageId, function: '() => window.__surfacerelayA2Registration?.surface === "toolManager" && window.__surfacerelayA2Registration?.registered === true',
+      })));
+      if (available !== true) throw new Error('Native ToolManager was required but unavailable');
+    }
     const discovery = textOf(await call(client, 'list_webmcp_tools', { pageId }));
     console.log('=== list_webmcp_tools ===');
     console.log(discovery);
@@ -348,8 +360,9 @@ async function main() {
       throw new Error('Discovery did not expose a2.orders.inspect.v1');
     }
 
-    const auditCount = () => Number(execSync(
-      'docker exec a2-08-serve php /consumer/instance/a2-08-audit-count.php',
+    const auditCount = () => Number((SOURCE_AUDIT_SCRIPT
+      ? execFileSync(process.env.A2_PHP_PATH ?? 'php', [SOURCE_AUDIT_SCRIPT])
+      : execSync('docker exec a2-08-serve php /consumer/instance/a2-08-audit-count.php')
     ).toString().trim());
 
     const results = { discovery: 'PASS', invocation: null, negatives: {} };
@@ -428,17 +441,20 @@ async function main() {
     const reRegistered = textOf(await call(client, 'list_webmcp_tools', { pageId }));
     results.reregistration = reRegistered.includes('a2.orders.inspect.v1') ? 'PASS' : 'FAIL';
     console.log('reregistration: ' + results.reregistration);
+    if (results.reregistration !== 'PASS' || results.negatives.unmount_dispose !== 'PASS') throw Error('A2-08 lifecycle negative failed');
 
     mkdirSync(HERE, { recursive: true });
-    writeFileSync(join(HERE, 'discovery-dump.txt'), discovery, 'utf8');
-    writeFileSync(join(HERE, 'invocation-dump.txt'), invocation, 'utf8');
-    writeFileSync(join(HERE, 'proof-result.json'), JSON.stringify({
+    writeFileSync(join(HERE, REQUIRE_TOOL_MANAGER ? 'discovery-toolmanager-source-dump.txt' : 'discovery-dump.txt'), discovery, 'utf8');
+    writeFileSync(join(HERE, REQUIRE_TOOL_MANAGER ? 'invocation-toolmanager-source-dump.txt' : 'invocation-dump.txt'), invocation, 'utf8');
+    writeFileSync(join(HERE, REQUIRE_TOOL_MANAGER ? 'proof-toolmanager-source-result.json' : 'proof-result.json'), JSON.stringify({
       gate: 'A2-08-native-chrome-discovery-invocation',
       result: 'PASS_A2_08_NATIVE_DISCOVERY_INVOCATION_ONLY',
       chrome: CHROME_EXE,
+      mcpPackage: MCP_PACKAGE,
+      registrationSurface: REQUIRE_TOOL_MANAGER ? 'window.toolManager' : 'legacy-or-auto',
       baseUrl: BASE_URL,
       ...results,
-      scope: 'Real Chrome document.modelContext discovery and invocation of the A2-02 read-only consumer tool. No write path, no release claim.',
+      scope: REQUIRE_TOOL_MANAGER ? 'ToolManager candidate source runtime; no registry qualification.' : 'Real Chrome document.modelContext discovery and invocation of the A2-02 read-only consumer tool. No write path, no release claim.',
     }, null, 2) + '\n', 'utf8');
     console.log('A2-08 proof: PASS_A2_08_NATIVE_DISCOVERY_INVOCATION_ONLY');
   } finally {

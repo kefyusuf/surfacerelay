@@ -24,6 +24,7 @@ import {
   WebMcpRegistrationLifecycle,
   resolveDocumentModelContext,
 } from '@surfacerelay/browser-runtime';
+import * as browserRuntime from '@surfacerelay/browser-runtime';
 
 const MODEL_CONTEXT_UNAVAILABLE = 'model_context_unavailable';
 
@@ -34,6 +35,7 @@ const MODEL_CONTEXT_UNAVAILABLE = 'model_context_unavailable';
  *   definition: import('@surfacerelay/browser-runtime').ActionDefinition,
  *   binding: import('@surfacerelay/browser-runtime').RuntimeBinding,
  *   doc?: unknown,
+ *   win?: unknown,
  *   livewireRoot?: unknown,
  *   selectionRoot?: unknown,
  *   selectionRuntime?: import('@surfacerelay/browser-runtime').FilamentSelectionRuntime,
@@ -44,12 +46,14 @@ const MODEL_CONTEXT_UNAVAILABLE = 'model_context_unavailable';
  *   lease: import('@surfacerelay/browser-runtime').WebMcpRegistrationLease | null,
  *   coordinator: FilamentSelectionCoordinator | null,
  *   reason: string | null,
+ *   surface?: 'toolManager' | 'modelContext',
  * }>}
  */
 export async function createA2ToolRegistration({
   definition,
   binding,
   doc = globalThis.document,
+  win = globalThis.window,
   livewireRoot = globalThis,
   selectionRoot = globalThis,
   selectionRuntime,
@@ -65,7 +69,9 @@ export async function createA2ToolRegistration({
     throw new Error('A2 action definition and binding identity must match exactly.');
   }
 
-  const modelContext = resolveDocumentModelContext(doc);
+  const modelContext = typeof browserRuntime.resolveWebMcpRegistrationSurface === 'function'
+    ? browserRuntime.resolveWebMcpRegistrationSurface(win, doc)
+    : resolveDocumentModelContext(doc);
   if (modelContext === null) {
     // Fail closed: no registration, no lease, no synthetic surface.
     return { registered: false, lease: null, coordinator: null, reason: MODEL_CONTEXT_UNAVAILABLE };
@@ -93,5 +99,6 @@ export async function createA2ToolRegistration({
   });
   const lease = await lifecycle.register(tools);
 
-  return { registered: true, lease, coordinator: sharedCoordinator, reason: null };
+  return { registered: true, lease, coordinator: sharedCoordinator, reason: null,
+    surface: 'toolManager' in modelContext ? 'toolManager' : 'modelContext' };
 }

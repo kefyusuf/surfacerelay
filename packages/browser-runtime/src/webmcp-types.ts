@@ -55,3 +55,30 @@ export interface WebMcpModelContext {
   /** Chrome 160+ readiness hint. Optional so older surfaces keep their behavior. */
   waitForToolsUntil?(promise: Promise<unknown>): void;
 }
+
+/** Experimental ToolManager shape (WebMCP community draft, 2026-12-29). */
+export interface WebMcpToolManagerTool {
+  name: string;
+  naturalLanguageProperties: {
+    title: string;
+    description: string;
+    inputSchema: Record<string, unknown>;
+    outputSchema: Record<string, unknown>;
+    annotations: {
+      effectHint: 'none' | 'modifies' | 'consequential';
+      outputTrustHint: 'trusted' | 'untrusted';
+    } & WebMcpAnnotations;
+  };
+  execute: WebMcpTool['execute'];
+  signal: AbortSignal;
+}
+
+export interface WebMcpToolManager {
+  registerTool(tool: WebMcpToolManagerTool, options?: WebMcpRegisterToolOptions): Promise<void>;
+  waitForToolsUntil?(promise: Promise<unknown>): void;
+}
+
+/** Legacy contexts remain accepted directly; the new API is explicitly tagged. */
+export type WebMcpRegistrationSurface =
+  | WebMcpModelContext
+  | { readonly toolManager: WebMcpToolManager };

@@ -18,6 +18,7 @@ describe('browser-runtime public root API', () => {
       'projectBoundActionTool',
       'projectWebMcpToolName',
       'resolveDocumentModelContext',
+      'resolveWebMcpRegistrationSurface',
     ]);
   });
 });

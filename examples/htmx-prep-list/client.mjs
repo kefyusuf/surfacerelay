@@ -1,7 +1,7 @@
 import { DriverRegistry } from '/runtime/driver-registry.js';
 import { HtmxBrowserDriver } from '/runtime/htmx-browser-driver.js';
 import { GlobalHtmxBrowserRuntime } from '/runtime/htmx-browser-runtime.js';
-import { resolveDocumentModelContext } from '/runtime/webmcp-model-context.js';
+import { resolveWebMcpRegistrationSurface } from '/runtime/webmcp-model-context.js';
 import { WebMcpRegistrationLifecycle } from '/runtime/webmcp-registration-lifecycle.js';
 
 function readJsonScript(id) {
@@ -33,7 +33,7 @@ function replaceSourceForTest() {
 }
 
 async function registerWebMcpTools() {
-  const modelContext = resolveDocumentModelContext();
+  const modelContext = resolveWebMcpRegistrationSurface();
   if (!modelContext) {
     return { available: false, lease: null };
   }

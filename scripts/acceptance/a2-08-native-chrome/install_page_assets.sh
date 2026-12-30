@@ -18,7 +18,11 @@ cp -- "$REPO/scripts/acceptance/a2-02-browser-pilot/browser/a2-surfacerelay-glue
 cp -- "$REPO/scripts/acceptance/a2-08-native-chrome/a2-surfacerelay-page.mjs" "$app/public/js/a2-surfacerelay-page.mjs"
 # The served runtime must be the exact published bytes installed by the registry;
 # the published dist is a relative module tree, so the whole directory is served.
-cp "$app/node_modules/@surfacerelay/browser-runtime/dist/"*.js "$app/public/js/browser-runtime/"
+runtime_dist="${A2_SOURCE_RUNTIME_DIST:-$app/node_modules/@surfacerelay/browser-runtime/dist}"
+if [[ -n "${A2_SOURCE_RUNTIME_DIST:-}" ]]; then
+  echo "SOURCE-ONLY A2-08: not registry qualification ($runtime_dist)"
+fi
+cp "$runtime_dist/"*.js "$app/public/js/browser-runtime/"
 cp -- "$REPO/scripts/acceptance/a2-08-native-chrome/audit_count.php" "$INSTANCE/a2-08-audit-count.php"
 sha256sum \
   "$app/public/js/a2-surfacerelay-glue.mjs" \
