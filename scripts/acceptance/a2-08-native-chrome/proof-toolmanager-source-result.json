@@ -1,0 +1,47 @@
+{
+  "gate": "A2-08-native-chrome-discovery-invocation",
+  "result": "PASS_A2_08_NATIVE_DISCOVERY_INVOCATION_ONLY",
+  "chrome": "Chrome for Testing 161.0.8219.4",
+  "mcpPackage": "chrome-devtools-mcp@1.17.0",
+  "registrationSurface": "window.toolManager",
+  "baseUrl": "http://127.0.0.1:18741",
+  "discovery": "PASS",
+  "invocation": "PASS",
+  "negatives": {
+    "forged_tenant_field": "PASS",
+    "foreign_tenant_order_denied_in_state": "PASS",
+    "missing_required_input": "PASS",
+    "unmount_dispose": "PASS"
+  },
+  "auditRowsBefore": 0,
+  "auditRowsAfter": 1,
+  "reregistration": "PASS",
+  "scope": "ToolManager candidate source runtime; no registry qualification.",
+  "flags": [
+    "--isolated",
+    "--headless=true",
+    "--enable-features=WebMCP,WebMCPv2",
+    "--enable-blink-features=WebMCP,WebMCPv2",
+    "--no-usage-statistics",
+    "--no-performance-crux"
+  ],
+  "sourceRuntimeCommit": "0c627fef669357291158910b01a501cb35987ff9",
+  "observedDate": "2026-12-30",
+  "distJsTreeSha256": "6a925008dc8d36af49368f74d5b28e821288db343b195cd3d02423c06e4946b8",
+  "appDependencies": {
+    "laravel": "13.50.0",
+    "filament": "5.12.7",
+    "livewire": "4.4.14",
+    "openspout": "4.33.2",
+    "surfacerelay/laravel": "0.1.0-alpha.3",
+    "browserRuntime": "source-built 0.0.0-dev (served in place of registry dist)"
+  },
+  "composerAudit": "zero advisories, zero abandoned",
+  "registryBootstrapCriticalSubset": "9/9 before source assets staged",
+  "guest": {
+    "gate": "A2-08-native-chrome-guest-discovery",
+    "result": "PASS_A2_08_GUEST_NO_DISCOVERY",
+    "landedOn": "/admin/login",
+    "tools": "## WebMCP tools\nNo WebMCP tools available."
+  }
+}

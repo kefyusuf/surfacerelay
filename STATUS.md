@@ -16,6 +16,8 @@ T-934 / #113: WebMCP ToolManager compatibility in the browser adapter only.
 The legacy resolver and flat projection remain compatible. Source-built
 ToolManager discovery/invocation, disposal and re-registration were verified
 on Chrome for Testing 161.0.8219.4 behind explicit experimental flags.
+Fresh local Laravel/Filament A2-08 with source JS and registry backend also
+passed read-only invocation/audit, tenant denial, guest and lifecycle controls.
 A2-08 historical registry evidence is unchanged. See the
 [capability map](docs/BROWSER-CAPABILITY-EVIDENCE.md) for exact evidence bounds.
 

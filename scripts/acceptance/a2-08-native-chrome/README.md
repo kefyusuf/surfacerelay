@@ -63,8 +63,11 @@ it is not the historical full Laravel consumer or registry acceptance.
 The full A2-08 harness also accepts `A2_SOURCE_RUNTIME_DIST` for staging
 candidate JS (the default remains the published registry dist) and
 `A2_REQUIRE_TOOL_MANAGER=1` to require a source tool-manager registration.
-Use a compatible DevTools MCP version with `A2_MCP_PACKAGE` if necessary.
+Use `A2_MCP_PACKAGE=chrome-devtools-mcp@1.17.0` for the tested Chrome 161 source mode.
+If Node is managed by a version switcher, set `A2_NPX_CLI` to the installed npm CLI script.
 Source-mode dumps/receipts have distinct names. For a native local consumer,
 `A2_AUDIT_SCRIPT` and `A2_PHP_PATH` can point to the disposable local
 audit helper and PHP executable instead of the historical Docker container.
 Neither mode qualifies a public release.
+
+**Observed full candidate run:** [combined proof and guest receipt](proof-toolmanager-source-result.json). Chrome 161 and DevTools MCP 1.17.0 drove the new surface in a fresh local Laravel/Filament consumer with source JS and registry Laravel alpha.3. Exact source JS tree hash matches the source-only CDP receipt. The audit count increased once for the authorized read, and all four negatives, re-registration and unauthenticated discovery passed. The earlier published-artifact proof is unchanged.

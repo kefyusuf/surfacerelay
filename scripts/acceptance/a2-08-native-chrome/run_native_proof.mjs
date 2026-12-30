@@ -8,11 +8,11 @@
  * discovery and `execute_webmcp_tool` for invocation, exactly as in the
  * accepted T-907/T-910 native pattern. This is local acceptance tooling, not
  * a SurfaceRelay dependency, and it implements no MCP protocol stack of the
- * project — it is a test client for a maintained external server.
+ * project â€” it is a test client for a maintained external server.
  *
  * Modes:
- *   node run_native_proof.mjs probe    — dump MCP tool inventory + first page snapshot
- *   node run_native_proof.mjs proof    — full discovery/invocation/negative flow + receipts
+ *   node run_native_proof.mjs probe    â€” dump MCP tool inventory + first page snapshot
+ *   node run_native_proof.mjs proof    â€” full discovery/invocation/negative flow + receipts
  */
 
 import { execFileSync, execSync, spawn } from 'node:child_process';
@@ -131,6 +131,8 @@ async function startMcp() {
     '--yes',
     MCP_PACKAGE,
     '--isolated',
+    '--no-usage-statistics',
+    '--no-performance-crux',
     ...(REQUIRE_TOOL_MANAGER ? ['--headless=true'] : []),
     '--categoryExperimentalWebmcp=true',
     `--chromeArg=--enable-features=WebMCP${REQUIRE_TOOL_MANAGER ? ',WebMCPv2' : ''}`,
@@ -207,10 +209,17 @@ async function loginAsMember(client, pageId) {
   // Filament disables the form until Livewire has hydrated; wait for it.
   let hydrated = false;
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const check = textOf(await call(client, 'evaluate_script', {
-      pageId,
-      function: '() => Boolean(window.Livewire && Array.isArray(window.Livewire.all()) && window.Livewire.all().length >= 1)',
-    }));
+    let check;
+    try {
+      check = textOf(await call(client, 'evaluate_script', {
+        pageId,
+        function: '() => Boolean(window.Livewire && Array.isArray(window.Livewire.all()) && window.Livewire.all().length >= 1)',
+      }));
+    } catch (error) {
+      if (!/Execution context was destroyed|Cannot find context/i.test(error.message)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500));
+      continue;
+    }
     if (check.includes('true')) {
       hydrated = true;
       break;
@@ -232,7 +241,13 @@ async function loginAsMember(client, pageId) {
 
   let path = '';
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    path = textOf(await call(client, 'evaluate_script', { pageId, function: '() => location.pathname' }));
+    try {
+      path = textOf(await call(client, 'evaluate_script', { pageId, function: '() => location.pathname' }));
+    } catch (error) {
+      if (!/Execution context was destroyed|Cannot find context/i.test(error.message)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500));
+      continue;
+    }
     if (!path.includes('/admin/login')) break;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
@@ -290,14 +305,22 @@ async function main() {
       // Discovery is not authorization: an unauthenticated visitor must not
       // see the tool even when the URL is known.
       await call(client, 'navigate_page', { pageId, url: `${BASE_URL}/admin/a2-orders` });
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      const pathNow = String(parseEval(textOf(await call(client, 'evaluate_script', {
-        pageId,
-        function: '() => location.pathname',
-      }))));
+      let pathNow = '';
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        try {
+          pathNow = String(parseEval(textOf(await call(client, 'evaluate_script', {
+            pageId,
+            function: '() => location.pathname',
+          }))));
+          if (pathNow === '/admin/login') break;
+        } catch (error) {
+          if (!/Execution context was destroyed|Cannot find context/i.test(error.message)) throw error;
+        }
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
       const guestTools = textOf(await call(client, 'list_webmcp_tools', { pageId }));
       if (!pathNow.includes('/admin/login')) {
-        throw new Error(`Guest run appears authenticated (landed on ${pathNow}) — harness lifecycle leak, not an app result. Kill lingering Chrome trees and rerun.`);
+        throw new Error(`Guest run appears authenticated (landed on ${pathNow}) â€” harness lifecycle leak, not an app result. Kill lingering Chrome trees and rerun.`);
       }
       const guestPass = !guestTools.includes('a2.orders.inspect.v1');
       writeFileSync(join(HERE, REQUIRE_TOOL_MANAGER ? 'guest-toolmanager-source-result.json' : 'guest-result.json'), JSON.stringify({

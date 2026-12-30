@@ -44,5 +44,8 @@
   "disposal": true,
   "reregistration": true,
   "dispatchCount": 3,
-  "scope": "Real native WebMCP CDP with source-built JS and synthetic driver only; no Laravel or published artifact qualification"
+  "scope": "Real native WebMCP CDP with source-built JS and synthetic driver only; no Laravel or published artifact qualification",
+  "sourceRuntimeCommit": "0c627fef669357291158910b01a501cb35987ff9",
+  "observedDate": "2026-12-30",
+  "package": "@surfacerelay/browser-runtime@0.0.0-dev (unpublished source)"
 }
