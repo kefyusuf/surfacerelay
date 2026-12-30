@@ -1,4 +1,4 @@
-import type { WebMcpModelContext } from './webmcp-types.js';
+import type { WebMcpModelContext, WebMcpRegistrationSurface, WebMcpToolManager } from './webmcp-types.js';
 
 export function resolveDocumentModelContext(
   doc: unknown = globalThis.document,
@@ -17,4 +17,19 @@ export function resolveDocumentModelContext(
   }
 
   return modelContext as WebMcpModelContext;
+}
+
+/** Prefer the new API; absence or invalid shape falls back to the legacy API. */
+export function resolveWebMcpRegistrationSurface(
+  win: unknown = globalThis.window,
+  doc: unknown = globalThis.document,
+): WebMcpRegistrationSurface | null {
+  if (typeof win === 'object' && win !== null && 'toolManager' in win) {
+    const manager: unknown = win.toolManager;
+    if (typeof manager === 'object' && manager !== null
+      && typeof (manager as { registerTool?: unknown }).registerTool === 'function') {
+      return { toolManager: manager as WebMcpToolManager };
+    }
+  }
+  return resolveDocumentModelContext(doc);
 }

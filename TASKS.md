@@ -23,6 +23,8 @@ No implementation task selected. The repository-side queue is signal-gated — n
 
 | Milestone | Tasks |
 | --- | --- |
+| T-934 / #113 | ToolManager source compatibility: additive resolver; schema/hints and registration-signal transition; 521 browser tests, Chrome 161 CDP source proof and A2-08 real local consumer/guest receipt; ADR-0005 addendum, no core/publication changes. |
+| Dependabot #112 | Python development floors; two CI check sets green; merged. |
 | Dependabot alerts #20–#36 | Both example locks fully refreshed within existing constraints (Laravel 13.46.0, `composer audit` clean in both, manifests unchanged); supersedes stale-target PR #95 (13.44.1); fixture/example locks only, no runtime/contract change; [PR #104](https://github.com/kefyusuf/surfacerelay/pull/104) |
 | #99 mirror support routing | Generated-mirror README labels distribution-only status, upstream authority, revision-pinned guidance, canonical issues and private security routing; Composer homepage/support stamped upstream; ADR-0013 addendum records the evaluation; focused generation tests green; alpha.3 bytes/tags/receipts unchanged, mirror not patched independently; [PR #103](https://github.com/kefyusuf/surfacerelay/pull/103) |
 | #98 acceptance evidence map | A2-02 gate marked historical with compact cohort map (schema / conformance / registry / simulated writes / independent read-only / adoption / production separated; A2-04–A2-07 pending); intake sanitized-evidence rule added; validate + link checker PASS; [PR #102](https://github.com/kefyusuf/surfacerelay/pull/102); no acceptance run, outreach or contract change |

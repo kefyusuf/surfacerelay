@@ -2,7 +2,7 @@
  * A2-08 app-owned page registration module for the read-only A2-02 consumer.
  *
  * Self-guarding: it registers the server-issued descriptor through the glue
- * ONLY when BOTH (a) the surface exposes document.modelContext and (b) a
+ * ONLY when BOTH (a) a supported native WebMCP registration surface exists and (b) a
  * mounted Livewire component carries `surfacerelayDescriptor`. The login page
  * and unrelated pages therefore register nothing. Discovery metadata carries
  * no authority: the server re-checks actor, tenant, record and binding on
@@ -54,6 +54,7 @@ async function register() {
       definition: found.descriptor.definition,
       binding: found.descriptor.binding,
       doc: document,
+      win: window,
       livewireRoot: window,
       selectionRoot: window,
     });
@@ -61,6 +62,7 @@ async function register() {
     note({
       registered: handle.registered,
       reason: handle.reason,
+      surface: handle.surface,
       componentId: found.componentId,
     });
   } catch {

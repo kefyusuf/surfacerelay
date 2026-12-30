@@ -3,7 +3,8 @@ import {
   projectBoundActionTool,
   type BoundActionTool,
 } from './webmcp-tool-projection.js';
-import type { WebMcpExecutionResult, WebMcpModelContext, WebMcpTool } from './webmcp-types.js';
+import { projectToolManagerTool } from './webmcp-tool-manager-projection.js';
+import type { WebMcpExecutionResult, WebMcpRegistrationSurface, WebMcpTool } from './webmcp-types.js';
 
 export interface WebMcpRegistrationLease {
   dispose(): void;
@@ -35,7 +36,7 @@ export class WebMcpRegistrationLifecycle {
   private readonly resultMode: 'passthrough' | 'envelope';
 
   constructor(
-    private readonly modelContext: WebMcpModelContext,
+    private readonly surface: WebMcpRegistrationSurface,
     private readonly drivers: DriverRegistry,
     options: WebMcpRegistrationOptions = {},
   ) {
@@ -89,18 +90,18 @@ export class WebMcpRegistrationLifecycle {
 
       this.drivers.requireDriver(candidate.binding.driver);
 
-      return tool;
+      return { tool, definition: candidate.definition };
     });
 
     const names = new Set<string>();
-    for (const tool of projected) {
+    for (const { tool } of projected) {
       if (names.has(tool.name)) {
         throw new Error('Duplicate WebMCP tool identity in registration snapshot.');
       }
       names.add(tool.name);
     }
 
-    projected.sort(compareToolNames);
+    projected.sort((left, right) => compareToolNames(left.tool, right.tool));
 
     const controller = new AbortController();
 
@@ -111,7 +112,8 @@ export class WebMcpRegistrationLifecycle {
       () => this.registerProjectedTools(projected, controller),
     );
     try {
-      this.modelContext.waitForToolsUntil?.(registration);
+      const context = 'toolManager' in this.surface ? this.surface.toolManager : this.surface;
+      context.waitForToolsUntil?.(registration);
     } catch {
       // Feature-detected hint: a browser that rejects it keeps pre-160 behavior.
     }
@@ -121,14 +123,21 @@ export class WebMcpRegistrationLifecycle {
   }
 
   private async registerProjectedTools(
-    projected: readonly WebMcpTool[],
+    projected: readonly { tool: WebMcpTool; definition: BoundActionTool['definition'] }[],
     controller: AbortController,
   ): Promise<void> {
     try {
-      for (const tool of projected) {
-        await this.modelContext.registerTool(tool, {
-          signal: controller.signal,
-        });
+      for (const { tool, definition } of projected) {
+        if ('toolManager' in this.surface) {
+          await this.surface.toolManager.registerTool(
+            projectToolManagerTool(tool, definition, this.resultMode, controller.signal),
+            // Chrome 161 implements the transitional second-argument signal.
+            // Later Web IDL ignores extra arguments and reads tool.signal.
+            { signal: controller.signal },
+          );
+        } else {
+          await this.surface.registerTool(tool, { signal: controller.signal });
+        }
       }
     } catch (error) {
       controller.abort();

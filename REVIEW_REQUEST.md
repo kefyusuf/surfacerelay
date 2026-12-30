@@ -1,10 +1,11 @@
 # Review handoff
 
-[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101), [#102](https://github.com/kefyusuf/surfacerelay/pull/102), [#103](https://github.com/kefyusuf/surfacerelay/pull/103) merged. This change covers the lock-only refresh for both Laravel examples ([#104](https://github.com/kefyusuf/surfacerelay/pull/104)).
+T-934 / #113: verify additive browser-only ToolManager registration.
+Review the public export and legacy compatibility, output schema, both signal
+positions, annotations and rollback. Mocked and native source evidence are
+separated in [the capability map](docs/BROWSER-CAPABILITY-EVIDENCE.md).
+No authorization, server, core schema or release changes. Historical A2-08
+registry evidence is retained and the source mode is explicitly separate.
 
-Scope and verification are recorded in the linked PRs. The browser and
-acceptance evidence remains artifact- and host-specific; the generated
-mirror is changed only by a separately authorized release. No production
-qualification or new outreach is implied.
-
-See [STATUS.md](STATUS.md) for current limitations and the signal-gated queue.
+Verify browser tests/typecheck/build, canonical validation, docs links, and
+the native source harness on Chrome 161+ with the experimental flags.

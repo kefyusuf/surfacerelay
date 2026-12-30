@@ -36,7 +36,7 @@ The fixture also proves:
 
 ## Native WebMCP proof
 
-`client.mjs` calls `resolveDocumentModelContext()`. When the browser exposes
+`client.mjs` calls `resolveWebMcpRegistrationSurface()` (source-built runtime). When the browser exposes
 `document.modelContext`, the page registers `prep_list.add_item.v1` through
 `WebMcpRegistrationLifecycle` and the same `HtmxBrowserDriver`; otherwise it registers
 nothing and the human/driver paths behave exactly as before.

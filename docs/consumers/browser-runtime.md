@@ -21,21 +21,48 @@ every operating system. Native WebMCP evidence is separate and narrower: the
 through Chromium's own `document.modelContext` behind a feature flag. Separate Windows npm launch checks cover tested tooling
 paths; this POSIX recipe is not a Windows shell recipe.
 
+## ToolManager registration (unreleased source)
+
+For a source-built candidate, use the new root export:
+
+```ts
+const surface = resolveWebMcpRegistrationSurface();
+if (surface !== null) {
+  const lifecycle = new WebMcpRegistrationLifecycle(surface, drivers, { resultMode: 'envelope' });
+  const lease = await lifecycle.register(candidates);
+  // Dispose on unmount; do not register a second surface.
+  lease.dispose();
+}
+```
+
+The resolver prefers a feature-detected `window.toolManager`, falls back to
+`document.modelContext` only when unavailable, and returns null for neither.
+The old resolver remains supported for legacy callers; the new export does
+**not** exist in alpha.3. Native ToolManager gets nested
+`naturalLanguageProperties`, including an output schema. Passthrough uses the
+action's schema (or `{}` when absent, which promises no output constraints);
+envelope mode declares the full execution envelope rather than the action's
+business result. Actual output must still conform where a schema is declared.
+No registration failure retries on the legacy API.
+
+Browser 161 transition and latest draft differ in signal placement and hint
+shape. The adapter carries the same abort signal through both positions and
+projects both legacy and enum-valued hints. See [ADR-0005](../adr/0005-browser-api-isolation.md)
+and the [capability map](../BROWSER-CAPABILITY-EVIDENCE.md).
+
 ## Browser readiness hint (Chrome 160+)
 
-When the browser exposes `document.modelContext.waitForToolsUntil()`, the
+When the selected native registration surface exposes `waitForToolsUntil()`, the
 registration lifecycle calls it with the promise covering the whole snapshot,
 so agents do not observe a partially registered tool set. Browsers without the
 method, or that reject the hint, keep the prior registration behavior. This is
 adapter behavior behind [ADR-0005](../../docs/adr/0005-browser-api-isolation.md);
 the core action contract is unchanged.
 
-Status: this hint exists in source on `main` only (T-931); it is **not** in
-the published alpha.3 package, and its evidence is mocked unit tests — no
-native Chrome 160+ observation is recorded. Which capabilities belong to
-which artifact and host is tracked in the
-[capability/evidence map](../BROWSER-CAPABILITY-EVIDENCE.md); do not infer
-browser support from feature detection.
+Status: this hint is unreleased source behavior (T-931), not part of
+alpha.3. Readiness timing remains mocked unit evidence; native source
+registration is separately observed. See the
+[capability/evidence map](../BROWSER-CAPABILITY-EVIDENCE.md).
 
 ## Opt-in native execution results (since 0.1.0-alpha.2)
 

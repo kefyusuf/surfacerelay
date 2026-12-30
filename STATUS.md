@@ -12,40 +12,23 @@ Development metadata/private NO-GO guards remain; MCP/OpenAPI are outside releas
 
 ## Active task
 
-[#100](https://github.com/kefyusuf/surfacerelay/pull/100), [#101](https://github.com/kefyusuf/surfacerelay/pull/101), [#102](https://github.com/kefyusuf/surfacerelay/pull/102), [#103](https://github.com/kefyusuf/surfacerelay/pull/103) merged. This change covers the lock-only refresh for both Laravel examples ([#104](https://github.com/kefyusuf/surfacerelay/pull/104)).
+T-934 / #113: WebMCP ToolManager compatibility in the browser adapter only.
+The legacy resolver and flat projection remain compatible. Source-built
+ToolManager discovery/invocation, disposal and re-registration were verified
+on Chrome for Testing 161.0.8219.4 behind explicit experimental flags.
+Fresh local Laravel/Filament A2-08 with source JS and registry backend also
+passed read-only invocation/audit, tenant denial, guest and lifecycle controls.
+A2-08 historical registry evidence is unchanged. See the
+[capability map](docs/BROWSER-CAPABILITY-EVIDENCE.md) for exact evidence bounds.
 
-No implementation task was previously selected; `main` is current with the full norms
-backlog delivered (T-923…T-929,
-[PRs #67](https://github.com/kefyusuf/surfacerelay/pull/67)–
-[#71](https://github.com/kefyusuf/surfacerelay/pull/71),
-[#78](https://github.com/kefyusuf/surfacerelay/pull/78) + settings) and the
-first Dependabot wave evaluated and merged (T-930: actions v7, typescript
-7.0.2 and vitest 5.1.0 in both packages, pip floors; all six PRs
-row-by-row verified). The toolchain now runs on typescript 7 / vitest 5.
-The owner authorized and sent the first outreach on
-2026-12-02 as @kefyusuf — [issue #1130](https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues/1130)
-on the renamed candidate (now `liberusoftware/project-ecommerce-laravel-filament`);
-the two-week cool-off runs until 2026-12-16. The docs were corrected for
-the rename and the Chrome-150+ flag prerequisite. The December momentum
-check (2026-12-02) logged all six signals and met signal #4; T-931 was then
-executed test-first and delivered the optional Chrome 160 readiness hint
-inside the adapter — the core contract is unchanged and ADR-0005 holds.
-Outreach docs (#83), the momentum log (#84), T-931 (#85), the php-tests
-drift fix (#88), Dependabot wave 2 (#79–#82), #89 (fast-uri) and T-933
-(#92, t907 fixture lock) are all merged.
+#105 date-time validation completed via #108; #112 Python development dependency
+refresh merged after full CI. #106 remains parked until the approved-actions phase.
 
 ## Next gate
 
-Beyond the owner-selected #96–#99 sequence above, the queue stays
-signal-gated — a reply to the sent outreach, consumer-feedback reports,
-the next monthly momentum entry or an owner decision. Both example locks now target Laravel 13.46.0 within their existing
-constraints. Dependabot alert closure is established only by the scan
-of the merged locks; #95 is superseded by this refresh. Of the review note's two parked decisions, the repo
-description/topics were applied with owner approval and the npm `latest`
-dist-tag stays at alpha.1; the review backlog holds further parked
-candidates, none selected. The filament-live drift standing item is
-resolved by T-925 (PR #69, merged); the workflow now also surfaces
-dependency drift on a monthly schedule.
+Signal-gated: consumer feedback, monthly WebMCP momentum watch, or owner
+decision. A coordinated release requires separate authorization and artifact
+qualification; npm latest stays at alpha.1. Do not infer a published fix from source.
 
 ## Limits and cleanup
 

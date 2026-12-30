@@ -40,3 +40,34 @@ The harness kills its whole Chrome process tree on exit; each run is a fresh iso
 ## Boundaries
 
 No write path, new driver, runtime change, schema change or release. The live proof covers the read-only consumer only; consequential/write actions stay A2-04…A2-07 territory. A local run is machine-specific evidence; the hosted workflow proves the wiring contract Chrome-free.
+
+## ToolManager source-only follow-up (#113)
+
+Do not overwrite the above alpha.3 evidence. From the repository root,
+build the browser runtime with its lockfile and point the source harness
+at a separately installed Chrome for Testing 161+ executable:
+
+```sh
+npm --prefix packages/browser-runtime ci
+npm --prefix packages/browser-runtime run build
+A2_CHROME_PATH=/path/to/chrome node scripts/acceptance/a2-08-native-chrome/run_toolmanager_source_proof.mjs
+```
+
+The harness serves a loopback-only synthetic read fixture, selects the native
+ToolManager, and drives the browser's own WebMCP CDP domain. It verifies one
+tool, matching envelope output schema, CDP invocation/denial, disposal and
+re-registration with a different tool ID. It records exact browser and flags
+and the built JavaScript tree hash. This is a **source-only** adapter proof;
+it is not the historical full Laravel consumer or registry acceptance.
+
+The full A2-08 harness also accepts `A2_SOURCE_RUNTIME_DIST` for staging
+candidate JS (the default remains the published registry dist) and
+`A2_REQUIRE_TOOL_MANAGER=1` to require a source tool-manager registration.
+Use `A2_MCP_PACKAGE=chrome-devtools-mcp@1.17.0` for the tested Chrome 161 source mode.
+If Node is managed by a version switcher, set `A2_NPX_CLI` to the installed npm CLI script.
+Source-mode dumps/receipts have distinct names. For a native local consumer,
+`A2_AUDIT_SCRIPT` and `A2_PHP_PATH` can point to the disposable local
+audit helper and PHP executable instead of the historical Docker container.
+Neither mode qualifies a public release.
+
+**Observed full candidate run:** [combined proof and guest receipt](proof-toolmanager-source-result.json). Chrome 161 and DevTools MCP 1.17.0 drove the new surface in a fresh local Laravel/Filament consumer with source JS and registry Laravel alpha.3. Exact source JS tree hash matches the source-only CDP receipt. The audit count increased once for the authorized read, and all four negatives, re-registration and unauthenticated discovery passed. The earlier published-artifact proof is unchanged.
